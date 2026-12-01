@@ -14,7 +14,7 @@ export default definePackage(import.meta.dirname, {
 				"package.json",
 			],
 			outputs: ["dist/index.html"],
-			env: ["VITE_WISP_URL"],
+			env: ["VITE_WISP_URL", "VITE_TEST_ORIGIN"],
 			run: (ctx) => ctx.sh`pnpm exec vite build`,
 		},
 	},

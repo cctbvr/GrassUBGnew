@@ -3,6 +3,7 @@ import { scramjetPath } from "@mercuryworkshop/scramjet/path";
 import { controllerPath } from "@mercuryworkshop/scramjet-controller/path"
 
 export default {
+	base: "./",
 	plugins: [
 		viteStaticCopy({
 			structured: false,
