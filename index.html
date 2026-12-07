@@ -1,0 +1,3448 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0d1210" />
+    <title>Moss · Home</title>
+    <link id="favicon" rel="icon" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0d1210;
+        --surface: #18221c;
+        --accent: #afd0a9;
+        --ink: #e7eee4;
+        --muted: #a1afa3;
+        --line: color-mix(in srgb, var(--ink) 14%, transparent);
+        --panel: color-mix(in srgb, var(--surface) 96%, transparent);
+        --soft: color-mix(in srgb, var(--ink) 5%, transparent);
+        --radius: 12px;
+        --shadow: 0 18px 70px #04080555;
+        --speed: 190ms;
+        --font: Geist, "Segoe UI", Arial, sans-serif;
+        --mono: "Cascadia Mono", Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 1rem;
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      input[type="color"],
+      input[type="range"] {
+        cursor: pointer;
+      }
+      button {
+        border: 0;
+        background: transparent;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button:active:not(:disabled) {
+        translate: 0 1px;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        outline-offset: 4px;
+      }
+      body :focus-visible {
+        outline: 2px solid var(--accent);
+      }
+      body.quietfocus :focus-visible {
+        outline: 1px dashed var(--ink);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      button,
+      a,
+      input,
+      textarea,
+      select {
+        -webkit-tap-highlight-color: transparent;
+      }
+      svg.ico {
+        width: 1.15em;
+        height: 1.15em;
+        flex: none;
+        vertical-align: middle;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.65;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .mark {
+        width: 1.65em;
+        height: 1.65em;
+        fill: currentColor;
+        flex: none;
+      }
+      .sprite {
+        position: absolute;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+      }
+      .mono,
+      kbd {
+        font-family: var(--mono);
+        font-size: 0.75rem;
+      }
+      kbd {
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 2px 5px;
+        color: var(--muted);
+        font-size: 0.68rem;
+      }
+      .muted,
+      small {
+        color: var(--muted);
+      }
+      small {
+        font-size: 0.81rem;
+      }
+      .row,
+      .cluster {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .between {
+        justify-content: space-between;
+      }
+      .grow {
+        flex: 1;
+        min-width: 0;
+      }
+      .b,
+      .ib,
+      .pill,
+      .choice,
+      .navitem,
+      .command {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        transition:
+          background var(--speed),
+          color var(--speed),
+          border-color var(--speed),
+          transform var(--speed);
+      }
+      .b,
+      .pill,
+      .choice {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--soft);
+        padding: 0.65rem 0.95rem;
+        font-weight: 550;
+        font-size: 0.85rem;
+      }
+      .primary {
+        background: var(--accent);
+        border-color: transparent;
+        color: var(--onaccent, #102017);
+      }
+      .primary:hover {
+        filter: brightness(1.07);
+      }
+      .ib {
+        width: 2.1rem;
+        height: 2.1rem;
+        border-radius: calc(var(--radius) * 0.65);
+        color: var(--muted);
+      }
+      .ib:hover,
+      .quiet:hover,
+      .navitem:hover,
+      .command:hover,
+      .b:not(.primary):hover,
+      .choice:hover {
+        background: color-mix(in srgb, var(--ink) 10%, transparent);
+        color: var(--ink);
+      }
+      .quiet {
+        color: var(--muted);
+        font-size: 0.84rem;
+        padding: 0.5rem 0.65rem;
+        border-radius: 6px;
+      }
+      .selected,
+      .choice.on {
+        background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      #world,
+      #fx,
+      #scenery {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #world {
+        overflow: hidden;
+        isolation: isolate;
+        background: var(--bg);
+        transition: background 0.4s;
+      }
+      #scenery {
+        opacity: var(--blend, 0.85);
+        transition: opacity 0.4s;
+      }
+      #scenery svg {
+        width: 100%;
+        height: 100%;
+      }
+      #world::after,
+      .art:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.48' filter='url(%23n)'/%3E%3C/svg%3E");
+        opacity: var(--grain, 0.09);
+        pointer-events: none;
+      }
+      .chrome {
+        position: fixed;
+        z-index: 3;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3.85rem;
+        padding: 0 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        background: color-mix(in srgb, var(--bg) 68%, transparent);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.53rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        letter-spacing: -0.065em;
+      }
+      .brand .mark {
+        color: var(--accent);
+        width: 1.8rem;
+      }
+      .crumb {
+        font-size: 0.83rem;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+      }
+      .slash {
+        color: var(--muted);
+        opacity: 0.45;
+      }
+      .top-time {
+        color: var(--ink);
+        font-size: 0.78rem;
+      }
+      .top-date {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .vr {
+        width: 1px;
+        height: 17px;
+        background: var(--line);
+        margin: 0 0.25rem;
+      }
+      main {
+        position: fixed;
+        inset: 3.85rem 0 0;
+        overflow: hidden;
+      }
+      .view {
+        width: 100%;
+        height: 100%;
+        animation: enter var(--speed) ease-out both;
+      }
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .home {
+        display: grid;
+        place-items: center;
+      }
+      .home-core {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: min(37rem, 80vw);
+        margin-bottom: 5vh;
+        gap: 1.6rem;
+      }
+      .home[data-layout="High"] .home-core {
+        transform: translateY(-9vh);
+      }
+      .home[data-layout="Low"] .home-core {
+        transform: translateY(8vh);
+      }
+      .wordmark {
+        width: 13.4rem;
+        height: 4.7rem;
+        fill: var(--ink);
+        overflow: visible;
+      }
+      .wordmark .initial {
+        fill: var(--accent);
+      }
+      .greeting {
+        font-weight: 500;
+        color: var(--muted);
+        margin-bottom: -0.9rem;
+      }
+      .websearch,
+      .filter {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        color: var(--muted);
+      }
+      .websearch {
+        padding: 0.65rem 0.75rem 0.65rem 1.1rem;
+        width: 100%;
+        box-shadow: var(--shadow);
+        height: 3.5rem;
+      }
+      .websearch:focus-within,
+      .filter:focus-within,
+      .compose:focus-within {
+        border-color: var(--accent);
+      }
+      .websearch input,
+      .filter input,
+      .cmdinput input {
+        background: transparent;
+        border: 0;
+        outline: 0;
+        color: var(--ink);
+        width: 100%;
+        min-width: 0;
+      }
+      .websearch input::placeholder,
+      input::placeholder,
+      textarea::placeholder {
+        color: var(--muted);
+        opacity: 0.88;
+      }
+      .websearch button {
+        color: var(--accent);
+        background: var(--soft);
+        width: 2.15rem;
+        height: 2.15rem;
+      }
+      .shortcuts {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.55rem;
+      }
+      .pill {
+        background: color-mix(in srgb, var(--surface) 70%, transparent);
+        color: var(--muted);
+        font-size: 0.79rem;
+        padding: 0.45rem 0.73rem;
+        border-radius: calc(var(--radius) * 0.75);
+      }
+      .pill:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .homefoot {
+        position: absolute;
+        bottom: 1.2rem;
+        left: 1.9rem;
+        right: 1.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+      .homefoot button {
+        pointer-events: auto;
+      }
+      .homefoot .pill {
+        background: var(--panel);
+      }
+      .habitat {
+        display: flex;
+        gap: 0.55rem;
+        align-items: center;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+      .habitat svg {
+        color: var(--accent);
+      }
+      .foot-actions {
+        display: flex;
+        gap: 0.45rem;
+      }
+      #hot {
+        position: fixed;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(570px, 65vw);
+        height: 12px;
+        z-index: 12;
+      }
+      #dock {
+        position: fixed;
+        z-index: 13;
+        bottom: 0.8rem;
+        left: 50%;
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+        padding: 0.45rem;
+        border: 1px solid var(--line);
+        border-radius: calc(var(--radius) + 7px);
+        background: color-mix(in srgb, var(--surface) var(--dock-alpha, 96%), transparent);
+        box-shadow: var(--shadow);
+        transform: translate(-50%, calc(100% + 2rem));
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          transform var(--speed) cubic-bezier(0.2, 0.8, 0.2, 1),
+          opacity var(--speed);
+      }
+      #dock.open,
+      #dock:focus-within {
+        transform: translate(-50%, 0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .dockbutton {
+        position: relative;
+        display: grid;
+        place-items: center;
+        gap: 3px;
+        min-width: var(--ds, 44px);
+        height: var(--ds, 44px);
+        border-radius: calc(var(--radius) * 0.7);
+        color: var(--muted);
+        transition:
+          transform var(--speed),
+          color var(--speed);
+        transform: translateY(var(--lift, 0)) scale(var(--mag, 1));
+        transform-origin: center bottom;
+      }
+      .dockbutton .ico {
+        width: calc(var(--ds, 44px) * 0.48);
+        height: calc(var(--ds, 44px) * 0.48);
+      }
+      .dockbutton[aria-current="page"] {
+        color: var(--accent);
+        background: var(--soft);
+      }
+      .dockbutton[aria-current="page"]:after {
+        content: "";
+        position: absolute;
+        bottom: 1px;
+        width: 4px;
+        height: 3px;
+        border-radius: 4px;
+        background: var(--accent);
+      }
+      #dock[data-ind="Line"] .dockbutton[aria-current="page"]:after {
+        width: 45%;
+      }
+      #dock[data-ind="Tint"] .dockbutton:after {
+        display: none;
+      }
+      .tip {
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 10px);
+        transform: translate(-50%, 3px);
+        opacity: 0;
+        pointer-events: none;
+        white-space: nowrap;
+        background: var(--surface);
+        color: var(--ink);
+        padding: 0.35rem 0.55rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font-size: 0.72rem;
+        transition:
+          opacity var(--speed),
+          transform var(--speed);
+      }
+      .dockbutton:is(:hover, :focus-visible) .tip {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .dockbutton[aria-current="page"]:after {
+        display: none;
+      }
+      .dock-beacon {
+        position: absolute;
+        bottom: 0.45rem;
+        height: 3px;
+        background: var(--accent);
+        border-radius: 3px;
+        transform: translateX(-50%);
+        transition:
+          left var(--speed) ease,
+          width var(--speed) ease;
+        pointer-events: none;
+      }
+      #dock[data-ind="Tint"] .dock-beacon {
+        display: none;
+      }
+      .docklabel {
+        font-size: 0.65rem;
+        white-space: nowrap;
+      }
+      .dockbutton:has(.docklabel) {
+        height: auto;
+        padding: 0.4rem;
+      }
+      .dialog {
+        color: var(--ink);
+        border: 1px solid var(--line);
+        padding: 0;
+        border-radius: calc(var(--radius) + 5px);
+        background: var(--surface);
+        box-shadow: 0 26px 90px #0007;
+        max-height: 92vh;
+        overflow: auto;
+        max-width: 92vw;
+        width: 29rem;
+      }
+      .dialog[open] {
+        animation: enter var(--speed) ease-out;
+      }
+      .dialog::backdrop {
+        background: #060c0978;
+        backdrop-filter: blur(var(--blur, 5px));
+      }
+      .art {
+        isolation: isolate;
+        position: relative;
+        overflow: hidden;
+        height: 9.35rem;
+        background: #192820;
+        border-bottom: 1px solid var(--line);
+      }
+      .art .land {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .art .hero-mark {
+        animation: mark-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        position: absolute;
+        color: #e1edce;
+        width: 4.7rem;
+        height: 4.7rem;
+        left: calc(50% - 2.35rem);
+        top: calc(50% - 2.45rem);
+        filter: drop-shadow(0 4px 14px #17241a);
+      }
+      @keyframes mark-in {
+        from {
+          opacity: 0;
+          transform: translateY(5px) scale(0.92);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      .plate {
+        position: absolute;
+        bottom: 0.8rem;
+        left: 1rem;
+        color: #cfddc5;
+        font: 0.61rem var(--mono);
+        letter-spacing: 0.15em;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .plate:before {
+        content: "";
+        width: 17px;
+        height: 1px;
+        background: currentColor;
+      }
+      .art .ib {
+        position: absolute;
+        right: 0.65rem;
+        top: 0.65rem;
+        color: #e1ead9;
+        background: #142119aa;
+        border: 1px solid #e5efcf35;
+        width: 1.7rem;
+        height: 1.7rem;
+      }
+      .dialog-body {
+        padding: 1.45rem 1.6rem;
+      }
+      .stepmeta {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        color: var(--muted);
+        font: 0.69rem var(--mono);
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        margin-bottom: 0.9rem;
+      }
+      .stepmeta .num {
+        color: var(--accent);
+      }
+      .metarule {
+        width: 20px;
+        height: 1px;
+        background: var(--line);
+      }
+      h1,
+      h2,
+      h3 {
+        letter-spacing: -0.047em;
+        font-weight: 600;
+      }
+      .dialog h2 {
+        font-size: 1.65rem;
+        line-height: 1.18;
+        margin-bottom: 0.65rem;
+      }
+      .dialog p {
+        font-size: 0.9rem;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+      .dialog-foot {
+        border-top: 1px solid var(--line);
+        padding: 0.85rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .steps {
+        display: flex;
+        gap: 4px;
+      }
+      .steps i {
+        display: block;
+        width: 5px;
+        height: 5px;
+        border-radius: 7px;
+        background: var(--line);
+        transition: width var(--speed);
+      }
+      .steps i.current {
+        width: 20px;
+        background: var(--accent);
+      }
+      .steps i.done {
+        background: var(--accent);
+      }
+      .stack {
+        display: grid;
+        gap: 0.6rem;
+      }
+      .choice {
+        justify-content: flex-start;
+        text-align: left;
+        width: 100%;
+        padding: 0.6rem 0.8rem;
+      }
+      .choice span {
+        display: grid;
+        gap: 2px;
+      }
+      .choice small {
+        font-weight: 400;
+        font-size: 0.76rem;
+      }
+      .choice > .ico:last-child {
+        margin-left: auto;
+      }
+      .intro-symbol {
+        width: 2.75rem;
+        height: 2.75rem;
+        display: grid;
+        place-items: center;
+        border-radius: var(--radius);
+        color: var(--accent);
+        background: var(--soft);
+        border: 1px solid var(--line);
+        margin-bottom: 1rem;
+      }
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.4rem;
+      }
+      .swatch {
+        border: 1px solid var(--line);
+        padding: 0.4rem;
+        border-radius: calc(var(--radius) * 0.65);
+        font-size: 0.73rem;
+        text-align: left;
+        background: var(--soft);
+      }
+      .swatch.on {
+        border-color: var(--accent);
+      }
+      .chips {
+        display: flex;
+        height: 1.15rem;
+        overflow: hidden;
+        border-radius: 3px;
+        margin-bottom: 0.3rem;
+      }
+      .chips i {
+        flex: 1;
+      }
+      .swatch:hover {
+        transform: translateY(-1px);
+      }
+      .actions {
+        display: flex;
+        gap: 0.45rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .actions .b {
+        font-size: 0.77rem;
+        padding: 0.45rem 0.7rem;
+      }
+      .preview-pad {
+        height: 4.25rem;
+        border: 1px dashed var(--line);
+        border-radius: var(--radius);
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        font-size: 0.8rem;
+        background: var(--bg);
+        margin-top: 0.5rem;
+      }
+      .summary-line {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.85rem;
+      }
+      .summary-line span {
+        color: var(--muted);
+      }
+      .shell {
+        display: flex;
+        background: color-mix(in srgb, var(--bg) 94%, transparent);
+      }
+      .side {
+        width: clamp(12.8rem, 20vw, 16rem);
+        flex: none;
+        border-right: 1px solid var(--line);
+        background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem 1rem;
+        gap: 0.9rem;
+        overflow: auto;
+      }
+      .side h2 {
+        font-size: 1.18rem;
+      }
+      .sidehead {
+        padding: 0 0.35rem;
+      }
+      .filter {
+        padding: 0.6rem 0.7rem;
+        border-radius: calc(var(--radius) * 0.7);
+        font-size: 0.82rem;
+      }
+      .navlist {
+        display: grid;
+        gap: 0.16rem;
+      }
+      .navitem,
+      .command {
+        justify-content: flex-start;
+        text-align: left;
+        padding: 0.58rem 0.7rem;
+        border-radius: calc(var(--radius) * 0.65);
+        color: var(--muted);
+        font-size: 0.84rem;
+        width: 100%;
+      }
+      .navitem.on,
+      .command.on {
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
+        color: var(--accent);
+      }
+      .content {
+        flex: 1;
+        overflow: auto;
+        padding: clamp(1.5rem, 4vw, 4rem);
+        scrollbar-gutter: stable;
+      }
+      .content-inner {
+        max-width: 53rem;
+        margin: auto;
+      }
+      .section-head {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        margin-bottom: 1.7rem;
+      }
+      .section-head > svg {
+        width: 2rem;
+        height: 2rem;
+        color: var(--accent);
+      }
+      .section-head h1 {
+        font-size: 2rem;
+      }
+      .section-head p {
+        color: var(--muted);
+        font-size: 0.88rem;
+        margin-top: 0.25rem;
+      }
+      .group {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: var(--radius);
+        padding: 0 1rem;
+        margin-bottom: 0.9rem;
+      }
+      .setting {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.74rem 0;
+        border-bottom: 1px solid var(--line);
+        min-height: 3.2rem;
+      }
+      .setting:last-child {
+        border-bottom: 0;
+      }
+      .setting label,
+      .setting .slabel {
+        font-size: 0.88rem;
+        font-weight: 530;
+      }
+      .setting .desc {
+        display: block;
+        color: var(--muted);
+        font-size: 0.77rem;
+        line-height: 1.4;
+        margin-top: 3px;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+      .switch {
+        appearance: none;
+        position: relative;
+        width: 2.1rem;
+        height: 1.18rem;
+        flex: none;
+        border-radius: 2rem;
+        background: color-mix(in srgb, var(--ink) 20%, var(--surface));
+        cursor: pointer;
+        margin: 0;
+        transition: background var(--speed);
+      }
+      .switch:before {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 3px;
+        width: calc(1.18rem - 6px);
+        height: calc(1.18rem - 6px);
+        border-radius: 50%;
+        background: var(--ink);
+        transition: transform var(--speed);
+      }
+      .switch:checked {
+        background: var(--accent);
+      }
+      .switch:checked:before {
+        background: var(--onaccent);
+        transform: translateX(0.91rem);
+      }
+      select,
+      .textinput {
+        border: 1px solid var(--line);
+        border-radius: calc(var(--radius) * 0.62);
+        background: var(--bg);
+        color: var(--ink);
+        padding: 0.45rem 0.65rem;
+        font-size: 0.83rem;
+        max-width: 12rem;
+      }
+      select {
+        appearance: none;
+        padding-right: 1.9rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='m1 1 4 4 4-4' fill='none' stroke='%2399a99b' stroke-width='1.5'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.65rem center;
+      }
+      input[type="range"] {
+        width: clamp(5rem, 10vw, 9rem);
+        accent-color: var(--accent);
+        height: 5px;
+      }
+      output {
+        width: 3ch;
+        text-align: right;
+        font: 0.74rem var(--mono);
+        color: var(--muted);
+      }
+      input[type="color"] {
+        border: 1px solid var(--line);
+        width: 2.4rem;
+        height: 1.55rem;
+        padding: 2px;
+        background: var(--bg);
+        border-radius: 5px;
+      }
+      .settings-themes {
+        padding: 1rem 0;
+      }
+      .settings-themes .swatch {
+        font-size: 0.8rem;
+        padding: 0.6rem;
+      }
+      .settings-themes .chips {
+        height: 1.75rem;
+      }
+      .section-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin: 1.25rem 0 0.55rem;
+      }
+      .seg {
+        display: flex;
+        gap: 3px;
+        background: var(--bg);
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .seg button {
+        font-size: 0.75rem;
+        color: var(--muted);
+        padding: 0.35rem 0.5rem;
+        border-radius: 5px;
+      }
+      .seg .on {
+        color: var(--ink);
+        background: var(--surface);
+      }
+      .studio {
+        position: fixed;
+        z-index: 5;
+        right: 1.2rem;
+        top: 4.9rem;
+        width: 21rem;
+        max-height: calc(100vh - 6.2rem);
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--line);
+        border-radius: calc(var(--radius) + 3px);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .studio-head {
+        padding: 0.65rem 0.8rem;
+        cursor: grab;
+        border-bottom: 1px solid var(--line);
+        touch-action: none;
+      }
+      .studio-head:active {
+        cursor: grabbing;
+      }
+      .studio-head strong {
+        font-size: 0.9rem;
+      }
+      .studio .inside {
+        overflow: auto;
+        padding: 0.85rem;
+        scrollbar-width: thin;
+      }
+      .studio .setting,
+      .dialog .setting {
+        min-height: 2.6rem;
+        padding: 0.5rem 0;
+      }
+      .studio .setting label,
+      .studio .slabel {
+        font-size: 0.8rem;
+      }
+      .studio .setting input[type="range"],
+      .dialog .setting input[type="range"] {
+        width: 5rem;
+      }
+      .studio .swatches {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      details {
+        border-bottom: 1px solid var(--line);
+      }
+      details summary {
+        cursor: pointer;
+        padding: 0.82rem 0.1rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      details summary:after {
+        content: "+";
+        font-size: 1rem;
+        color: var(--muted);
+      }
+      details[open] summary:after {
+        content: "−";
+      }
+      details[open] > .fold {
+        animation: enter var(--speed) ease-out;
+        padding-bottom: 0.65rem;
+      }
+      .studio-foot {
+        padding: 0.65rem 0.85rem;
+        border-top: 1px solid var(--line);
+      }
+      .studio-foot .b {
+        font-size: 0.74rem;
+      }
+      .preset-row {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 0.2rem 0;
+      }
+      .preset-row > button:first-child {
+        flex: 1;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .studio .ib {
+        width: 1.7rem;
+        height: 1.7rem;
+      }
+      .ai .side {
+        transition:
+          width var(--speed),
+          padding var(--speed);
+        overflow: hidden;
+      }
+      .ai.collapsed .side {
+        width: 0;
+        padding-left: 0;
+        padding-right: 0;
+        border: 0;
+      }
+      .ai .side > * {
+        flex-shrink: 0;
+      }
+      .chatlist {
+        overflow: auto;
+        min-height: 0;
+      }
+      .chatrow {
+        display: flex;
+        align-items: center;
+        border-radius: 6px;
+      }
+      .chatrow.on {
+        background: var(--soft);
+      }
+      .chatrow .navitem {
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .chatrow .navitem span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .chatrow .ib {
+        width: 1.65rem;
+        height: 1.65rem;
+        flex: none;
+      }
+      .chatmain {
+        position: relative;
+        flex: 1;
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+      }
+      .chatbar {
+        padding: 0.8rem 1.4rem;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.85rem;
+      }
+      .chatcenter {
+        flex: 1;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        justify-items: center;
+        gap: 1rem;
+        padding: 1rem;
+      }
+      .ai-sigil {
+        width: 4.4rem;
+        height: 4.4rem;
+        color: var(--accent);
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: calc(var(--radius) + 6px);
+        display: grid;
+        place-items: center;
+      }
+      .ai-sigil .ico {
+        width: 2.6rem;
+        height: 2.6rem;
+      }
+      .chatcenter h1 {
+        font-size: 2rem;
+      }
+      .prompts {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 34rem;
+      }
+      .composewrap {
+        width: min(43rem, 90%);
+        margin: 0 auto 1.2rem;
+      }
+      .compose {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.65rem;
+        padding: 0.8rem;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        border-radius: var(--radius);
+      }
+      textarea {
+        resize: none;
+        min-height: 2.2rem;
+        max-height: 10rem;
+        flex: 1;
+        background: transparent;
+        border: 0;
+        outline: none;
+        padding: 0.4rem;
+        color: var(--ink);
+        font-size: 0.95rem;
+      }
+      .compose .ib {
+        background: var(--accent);
+        color: var(--onaccent);
+      }
+      .composenote {
+        text-align: center;
+        font-size: 0.76rem;
+        color: var(--muted);
+        margin: 0.6rem 0;
+      }
+      .empty-page {
+        display: grid;
+        place-items: center;
+      }
+      .empty-inner {
+        text-align: center;
+        display: grid;
+        justify-items: center;
+        gap: 0.85rem;
+        margin-bottom: 6vh;
+      }
+      .specimen {
+        width: 13.5rem;
+        height: 9.5rem;
+        color: var(--accent);
+        margin-bottom: 0.65rem;
+      }
+      .empty-inner h1 {
+        font-size: 2.35rem;
+      }
+      .empty-inner p {
+        color: var(--muted);
+        font-size: 0.91rem;
+      }
+      .cmd {
+        width: 36rem;
+      }
+      .cmdinput {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .cmdresults {
+        height: min(52vh, 24rem);
+        overflow: auto;
+        padding: 0.55rem;
+      }
+      .command {
+        gap: 0.75rem;
+        padding: 0.6rem 0.65rem;
+      }
+      .command small {
+        margin-left: auto;
+        font-size: 0.72rem;
+      }
+      .cmdfoot {
+        display: flex;
+        gap: 1rem;
+        padding: 0.65rem 1rem;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+      .toast {
+        position: fixed;
+        z-index: 20;
+        left: 50%;
+        bottom: 5.4rem;
+        transform: translateX(-50%);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        pointer-events: none;
+      }
+      .toast:empty {
+        display: none;
+      }
+      .toast:not(:empty) {
+        animation: toast-in var(--speed) ease-out;
+      }
+      @keyframes toast-in {
+        from {
+          opacity: 0;
+          translate: 0 4px;
+        }
+        to {
+          opacity: 1;
+          translate: 0 0;
+        }
+      }
+      .skipnav {
+        position: fixed;
+        top: -6rem;
+        left: 1rem;
+        z-index: 20;
+        background: var(--surface);
+        padding: 0.7rem;
+      }
+      .skipnav:focus {
+        top: 0.5rem;
+      }
+      #pointer {
+        position: fixed;
+        z-index: 100;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        color: var(--pointer-color);
+        display: none;
+        line-height: 0;
+        will-change: transform;
+      }
+      #pointer svg {
+        width: var(--pointer-size);
+        height: var(--pointer-size);
+        overflow: visible;
+      }
+      .custom-cursor,
+      .custom-cursor * {
+        cursor: none !important;
+      }
+      .cue {
+        position: fixed;
+        pointer-events: none;
+        z-index: 99;
+        border-radius: 50%;
+        background: var(--pointer-color);
+        animation: fadecue 0.4s forwards;
+      }
+      .ripple {
+        background: transparent;
+        border: 1px solid var(--pointer-color);
+        animation: ripple 0.45s forwards;
+      }
+      @keyframes fadecue {
+        to {
+          opacity: 0;
+          scale: 0.4;
+        }
+      }
+      @keyframes ripple {
+        to {
+          opacity: 0;
+          scale: 4;
+        }
+      }
+      .startup {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        background: var(--bg);
+        z-index: 30;
+        color: var(--accent);
+        animation: startup 0.48s ease-in-out forwards;
+      }
+      .startup .mark {
+        width: 4rem;
+        height: 4rem;
+        animation: enter 0.25s ease-out;
+      }
+      @keyframes startup {
+        0%,
+        40% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+      .less-motion *,
+      .less-motion *:before,
+      .less-motion *:after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+      body.contrast {
+        --muted: var(--ink) !important;
+        --line: color-mix(in srgb, var(--ink) 49%, transparent) !important;
+      }
+      .error {
+        color: #f3b8aa;
+        font-size: 0.82rem;
+      }
+      .hidden,
+      [hidden] {
+        display: none !important;
+      }
+      button:hover .ico {
+        opacity: 1;
+      }
+      body.hovercue button:hover {
+        outline: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+        outline-offset: -1px;
+      }
+      .small-note {
+        font-size: 0.77rem;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      @supports (appearance: base-select) {
+        select,
+        select::picker(select) {
+          appearance: base-select;
+        }
+        select {
+          background-image: none;
+          padding-right: 0.6rem;
+          align-items: center;
+        }
+        select::picker-icon {
+          content: "⌄";
+          color: var(--muted);
+          margin-left: 0.6rem;
+        }
+        select::picker(select) {
+          background: var(--surface);
+          color: var(--ink);
+          border: 1px solid var(--line);
+          border-radius: var(--radius);
+          padding: 0.25rem;
+          box-shadow: var(--shadow);
+          transition:
+            opacity var(--speed),
+            display var(--speed) allow-discrete,
+            overlay var(--speed) allow-discrete;
+          opacity: 0;
+        }
+        select:open::picker(select) {
+          opacity: 1;
+        }
+        @starting-style {
+          select:open::picker(select) {
+            opacity: 0;
+          }
+        }
+        option {
+          padding: 0.4rem 0.6rem;
+          border-radius: 5px;
+          font-size: 0.85rem;
+        }
+        option:checked,
+        option:hover {
+          color: var(--accent);
+          background: var(--soft);
+        }
+      }
+      @media (max-height: 650px) {
+        .art {
+          height: 6.6rem;
+        }
+        .dialog-body {
+          padding: 1rem 1.4rem;
+        }
+        .studio {
+          top: 4.1rem;
+          max-height: calc(100vh - 4.6rem);
+        }
+      }
+      @media (max-width: 850px) {
+        .chrome {
+          padding: 0 1rem;
+        }
+        .side {
+          width: 12rem;
+        }
+        .studio {
+          width: 19rem;
+        }
+        .top-date {
+          display: none;
+        }
+        .content {
+          padding: 1.35rem;
+        }
+        .homefoot {
+          left: 1rem;
+          right: 1rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *:before,
+        *:after {
+          animation-duration: 0.001ms !important;
+          transition-duration: 0.001ms !important;
+        }
+      }
+
+/* Browser chrome stays compact to leave the landscape and workspace in focus. */
+.chrome{padding-inline:clamp(1rem,2.2vw,2.1rem);gap:1.25rem;height:3.8rem;background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.browser-brand{font-size:1.15rem;gap:.52rem;letter-spacing:-.052em}.chrome .brand .mark{width:1.9rem}.browser-nav,.window-tools{display:flex;align-items:center;gap:.16rem}.window-tools{gap:.35rem}
+.location-form{flex:1;min-width:8rem;display:flex;align-items:center;gap:.6rem;padding:.43rem .75rem;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 78%,transparent);border-radius:8px;height:2.15rem;color:var(--muted)}
+.location-form:focus-within{border-color:var(--accent)}.location-form .ico{width:.97rem;color:var(--accent)}.location-form input{min-width:0;width:100%;border:0;background:transparent;color:var(--ink);outline:none;font-size:.83rem;letter-spacing:.01em}
+.browser-nav .ib:disabled{opacity:.29}.home-core{width:min(40rem,78vw);gap:1.55rem}.wordmark{width:14rem;height:5rem}.websearch{height:3.85rem;padding:.6rem .7rem .6rem 1.2rem;border-radius:13px}.websearch input{font-size:1rem}.shortcuts{gap:.6rem}.shortcuts .pill{font-size:.86rem;padding:.56rem .88rem}.homefoot{bottom:1.3rem}.browser-heading{text-align:center}.browser-heading h1{font-size:2.1rem}.browser-heading p{color:var(--muted);font-size:.94rem;margin-top:.55rem}.browser-symbol{width:3.25rem;height:3.25rem;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;color:var(--accent);background:var(--panel)}.browser-symbol .ico{width:1.85rem;height:1.85rem}
+.tab-preview{display:flex;align-items:center;gap:.5rem;margin:1rem 0 0;padding:.7rem .85rem;max-width:16rem;background:var(--bg);border-radius:9px 9px 3px 3px;border:1px solid var(--line);font-size:.85rem}.tab-preview img{width:20px;height:20px}.tab-preview .ico{margin-left:auto;width:.75rem}
+.composewrap{margin-bottom:clamp(4.9rem,11vh,6.3rem)}.side{padding-top:1.35rem}.chatbar{height:3.45rem}.ai .side{width:clamp(14rem,19vw,18rem)}.ai.collapsed .side{width:0}.chatlist{flex:1;overflow:auto}.content-inner{max-width:48rem}.setting{padding:.85rem 0}.dockbutton{padding:.35rem}.dockbutton[aria-current=page]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 17%,transparent)}
+@media(max-width:950px){.chrome{gap:.45rem}.top-date,.window-tools .vr{display:none}.window-tools{gap:.1rem}}
+
+    </style>
+  </head>
+  <body>
+    <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs id="defs"></defs></svg>
+    <div id="world" aria-hidden="true">
+      <div id="scenery"></div>
+      <canvas id="fx"></canvas>
+    </div>
+    <button class="skipnav" data-act="focusDock">Open navigation dock</button>
+    <header class="chrome" id="chrome"></header>
+    <main id="main" tabindex="-1"></main>
+
+    <div id="hot" aria-hidden="true"></div>
+    <nav id="dock" aria-label="Navigation dock"></nav>
+    <dialog id="modal" class="dialog"></dialog>
+    <dialog id="actionModal" class="dialog"></dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <div id="pointer" aria-hidden="true"></div>
+    <div id="splash" class="startup" aria-hidden="true"></div>
+    <script>
+      "use strict";
+      const $ = (s, r = document) => r.querySelector(s),
+        $$ = (s, r = document) => [...r.querySelectorAll(s)];
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+        );
+      // Shared brand artwork and navigation symbols.
+      const paths = {backward:"m14 5-7 7 7 7",forward:"m10 5 7 7-7 7",refresh:"M20 9a8 8 0 1 0 0 7 M20 3v6h-6",expandView:"M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6",collapseView:"M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6",openTab:"M14 3h7v7m0-7L10 14M10 4H4v16h16v-7",
+        Home: "m3 11 9-8 9 8 M5 10v10h5v-6h4v6h5V10",
+        Games:
+          "M7 7c-2 0-3 2-4 7-1 6 2 7 5 3l1-1h6l1 1c3 4 6 3 5-3-1-5-2-7-4-7z M6 11h5m-2.5-2.5v5 M16 11h.1m2 2h.1",
+        Proxy: "M4 16c-2-2 0-6 4-6 1-6 9-7 11-1 4 0 5 7 0 8h-3 M4 19h8m-3-3 3 3-3 3",
+        Apps: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+        "Chat Room": "M3 4h14v11H8l-5 4z M20 8h1v13l-4-3h-5",
+        "Moss AI": "M12 2c0 6-3 9-9 10 6 1 9 4 9 10 1-6 4-9 10-10-6-1-9-4-10-10z M19 2v4m-2-2h4",
+        "Moss Studio":
+          "M6 3v8m0 5v5m6-18v2m0 6v10m6-18v11m0 6v1 M3.5 11h5v5h-5z M9.5 5h5v6h-5z M15.5 14h5v6h-5z",
+        Settings:
+          "m9 3 1-1h4l1 3 3 1 2 0 2 4-2 2v2l1 2-2 4-3-1-2 1-1 2h-4l-1-3-3-1-2 1-2-4 2-2v-3l-1-2 2-3 3 1z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0",
+        search: "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0z M15.5 15.5 21 21",
+        command: "M8 8V5a3 3 0 1 0-3 3h13a3 3 0 1 0-3-3v13a3 3 0 1 0 3-3H5a3 3 0 1 0 3 3z",
+        enter: "M20 5v9H5m5-5-5 5 5 5",
+        close: "m6 6 12 12m0-12L6 18",
+        plus: "M12 5v14M5 12h14",
+        check: "m4 12 5 5L20 6",
+        forest: "m9 3-6 9h3l-4 6h13l-4-6h3z M8 18v3m7-15 5 8h-2l4 5h-5",
+        graphics: "M7 6h10v12H7z M4 9H2m2 6H2m20-6h-2m2 6h-2M9 2v2m6-2v2M9 20v2m6-2v2",
+        palette: "M4 18c-5-7 1-16 9-15 7 0 11 8 6 11-2 1-5-1-6 1s2 3 0 5-6 1-9-2z M7 9h.1m4-3h.1m5 3h.1",
+        cursor: "m5 2 14 12-8 1-4 7z",
+        sun: "M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0z M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2",
+        layers: "m3 8 9-5 9 5-9 5z M3 12l9 5 9-5M3 16l9 5 9-5",
+        audio: "M3 9h4l5-5v16l-5-5H3z M15 8q4 4 0 8m3-11q7 7 0 14",
+        access: "M14 4a2 2 0 1 1-4 0 2 2 0 1 1 4 0z M4 8l8 2 8-2m-8 2v4m0 0-5 8m5-8 5 8",
+        data: "M4 6c0-4 16-4 16 0s-16 4-16 0z M4 6v12c0 4 16 4 16 0V6 M4 12c0 4 16 4 16 0",
+        sidebar: "M3 4h18v16H3z M9 4v16",
+        edit: "m4 15 11-11 5 5L9 20l-6 1z M12 7l5 5",
+        trash: "M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
+        send: "m4 12 16-8-6 17-3-7z M11 14l9-10",
+        undo: "M8 4 3 9l5 5M4 9h10c8 0 8 11 0 11",
+        copy: "M8 8h12v13H8z M5 16H3V3h12v2",
+        compare: "M3 4h18v16H3z M12 4v16",
+        grip: "M8 6h.1m0 6h.1m0 6h.1M15 6h.1m0 6h.1m0 6h.1",
+        clock: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0z M12 6v6l4 2",
+        north: "m12 2 7 18-7-4-7 4z",
+        spark: "m12 2 2 8 8 2-8 2-2 8-2-8-8-2 8-2z",
+        message: "M3 4h18v13H9l-6 4z",
+        book: "M12 6Q7 2 2 4v14q5-2 10 2 5-4 10-2V4q-5-2-10 2z M12 6v14",
+        code: "m8 6-6 6 6 6m8-12 6 6-6 6m-3-16-2 20",
+        moon: "M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11z",
+        down: "m6 9 6 6 6-6",
+        download: "M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5",
+        save: "M3 3h15l3 3v15H3z M7 3v6h10V3M7 21v-8h10v8",
+        grid: "M3 3h18v18H3zM9 3v18m6-18v18M3 9h18M3 15h18",
+      };
+      const markPath =
+        "M2 34c2-8 4-14 8-20 2-3 5-5 8-4 3 1 4 4 3 8 4-6 7-11 12-11 4 0 6 4 5 8l-2 8c3-4 5-6 8-7 2-1 4 1 3 4-1 6-6 13-12 15-5 2-9-1-8-6l2-9-8 12c-3 4-9 4-9-1l2-10-7 13c-2 3-6 3-5 0z M26 5c0-3 2-5 6-5 1 3-1 6-6 5z";
+      const mark = (c = "") =>
+        '<svg class="mark ' + c + '" viewBox="0 0 49 40" aria-hidden="true"><use href="#brandmark"/></svg>';
+      const icon = (k) =>
+        '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-' +
+        esc(k.replaceAll(" ", "-")) +
+        '"/></svg>';
+      const defs = $("#defs");
+      defs.innerHTML =
+        '<path id="brandmark" d="' +
+        markPath +
+        '"/>' +
+        Object.entries(paths)
+          .map(([k, p]) => '<path id="i-' + k.replaceAll(" ", "-") + '" d="' + p + '"/>')
+          .join("");
+      $("#favicon").href =
+        "data:image/svg+xml," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 58 50"><rect x="-5" y="-5" width="58" height="50" rx="10" fill="#152219"/><path fill="#afd0a9" d="' +
+            markPath +
+            '"/></svg>',
+        );
+      const wordmark =
+        '<svg class="wordmark" viewBox="0 -2 134 45" role="img" aria-label="Moss"><use class="initial" href="#brandmark"/><path fill-rule="evenodd" d="M66 10c10 0 15 7 12 16-2 8-9 13-18 12-9-1-13-7-10-16 2-7 8-12 16-12zm-2 7c-4 0-7 4-8 9-1 4 1 6 4 6 4 0 8-4 9-9 1-4-1-6-5-6z"/><path id="word-s" d="M104 13l-4 6c-2-2-5-3-8-3-2 0-4 1-4 3 0 1 1 2 5 3 6 2 8 4 7 8-1 6-7 9-14 9-5 0-10-2-13-5l5-6c3 3 6 5 10 5 3 0 4-1 4-3 0-1-2-2-5-3-6-2-8-5-7-9 1-5 6-9 14-9 4 0 8 1 10 4z"/><use href="#word-s" x="26"/></svg>';
+
+      const pages = ["Home", "Games", "Proxy", "Apps", "Chat Room", "Moss AI", "Settings"];
+      const themes = {
+        Moss: ["#0d1712", "#1a261e", "#b3d4a6", "#e6eee3", "#a6b5a7"],
+        Midnight: ["#10121b", "#1b2030", "#acb5df", "#eef0ff", "#a9afc2"],
+        Frost: ["#19282b", "#23373b", "#b4e1de", "#edf7f6", "#acc1c0"],
+        Ember: ["#211713", "#32231e", "#e3ab8c", "#f8eae0", "#c4aaa0"],
+        Lavender: ["#211b2a", "#302737", "#cdb4df", "#f7ebff", "#baacc3"],
+        Ocean: ["#0d1e25", "#192f38", "#93cbd7", "#e4f3f6", "#9eb9c1"],
+        Monochrome: ["#151615", "#252625", "#d1d2ce", "#f2f3ee", "#b2b3af"],
+        Autumn: ["#221d14", "#322c20", "#d6bb82", "#f4eee2", "#c0b5a0"],
+      };
+      const habitats = ["Forest", "Grid", "Fireflies", "Aurora", "Midnight", "Contour"],
+        qualities = ["Performance", "Balanced", "Ultra"];
+      const cats={Appearance:"palette",Graphics:"graphics",Mouse:"cursor",Navigation:"layers",General:"Settings"};
+      const schema = {},
+        defaults = {};
+      let section;
+      function group(name) {
+        section = name;
+      }
+      function field(k, label, type, val, opts, desc = "") {
+        schema[k] = { k, label, type, opts, desc, cat: section };
+        defaults[k] = val;
+      }
+      const toggle = (k, l, v, d) => field(k, l, "toggle", v, null, d),
+        range = (k, l, v, min, max, step = 1, d = "") => field(k, l, "range", v, [min, max, step], d),
+        select = (k, l, v, o, d = "") => field(k, l, "select", v, o, d),
+        color = (k, l, v) => field(k, l, "color", v);
+      group("Appearance");
+      select("theme","Theme","Moss",Object.keys(themes));color("accent","Accent color",themes.Moss[2]);
+      select("habitat","Background","Forest",habitats);range("scale","Interface scale",100,85,120,5);
+      group("Graphics");select("quality","Graphics preset","Balanced",qualities);
+      toggle("particles","Floating particles",true);toggle("spot","Mouse spotlight",true);toggle("animated","Animations",true);
+      group("Mouse");select("cursor","Cursor style","System",["System","Moss pointer","Minimal dot","Soft circle","Crosshair"]);
+      range("cursorSize","Cursor size",20,10,36);toggle("ripple","Click ripple",false);
+      group("Navigation");toggle("autoHide","Auto-hide dock",true,"Reveal it at the bottom center of the screen.");
+      range("mag","Dock magnification",22,0,55);
+      select("tab","Tab title","Moss",["Moss","Moss — Home","Moss Gaming","Moss Minimal"]);
+      select("favicon","Tab icon","Moss mark",["Moss mark","Forest disc","Night sky","Monochrome"]);
+      group("General");select("provider","Search provider","DuckDuckGo",["DuckDuckGo","Google","Bing","Brave"]);
+      toggle("sound","Interface sounds",false);toggle("reduce","Reduced motion",false);
+      toggle("clock","Show clock",true);
+      const storedKey="moss.workspace.v2";
+      const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+      function valid(k, v) {
+        const f = Object.hasOwn(schema, k) ? schema[k] : null;
+
+        if (!f) return false;
+        if (f.type === "toggle") return typeof v === "boolean";
+        if (f.type === "color") return typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+        if (f.type === "text") return typeof v === "string" && v.length <= 64;
+        if (f.type === "select") return f.opts.includes(v);
+        return (
+          Number.isFinite(v) &&
+          v >= f.opts[0] &&
+          v <= f.opts[1] &&
+          Math.abs((v - f.opts[0]) / f.opts[2] - Math.round((v - f.opts[0]) / f.opts[2])) < 0.00001
+        );
+      }
+      function checked(obj, strict = false, allowed = null) {
+        if (!isObj(obj)) throw Error("Expected a preferences object.");
+        const out = {};
+        for (const [k, v] of Object.entries(obj)) {
+          if (!valid(k, v) || (allowed && !allowed.includes(k))) {
+            if (strict) throw Error("Invalid setting: " + k);
+            continue;
+          }
+          out[k] = v;
+        }
+        if (strict && !Object.keys(out).length) throw Error("The file contains no settings.");
+        return out;
+      }
+      const fresh=()=>({...defaults});
+      let storageIssue = false,
+        db = {};
+      try {
+        db = JSON.parse(localStorage.getItem(storedKey) || localStorage.getItem("moss.workspace.v1") || "{}");
+        if (!isObj(db)) db = {};
+      } catch {
+        db = {};
+        storageIssue = true;
+      }
+      if(isObj(db.prefs)){if(db.prefs.habitat==="Blueprint")db.prefs.habitat="Grid";if(typeof db.prefs.pinned==="boolean"&&db.prefs.autoHide===undefined)db.prefs.autoHide=!db.prefs.pinned;}
+      let prefs = { ...fresh(), ...checked(isObj(db.prefs) ? db.prefs : {}) },
+        setupDone = db.setupDone === true;
+      const uid = () =>
+        globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+      let chats = (Array.isArray(db.chats) ? db.chats : [])
+          .filter(
+            (c) =>
+              isObj(c) &&
+              typeof c.id === "string" &&
+              typeof c.name === "string" &&
+              typeof c.draft === "string",
+          )
+          .map((c) => ({ id: c.id, name: c.name.slice(0, 80), draft: c.draft, auto: c.auto !== false })),
+        chatId = db.chatId;
+      let page="Home",category="Appearance",settingQuery="",chatQuery="",collapsed=false,modalType="",
+        setupStep = 0,
+        askCallback = null,
+        commandItems = [],
+        commandIndex = 0,
+
+        saveTimer,
+        toastTimer,
+        hideTimer,
+        retarget = null;
+      function save() {
+        clearTimeout(saveTimer);
+        try {
+          localStorage.setItem(
+            storedKey,
+            JSON.stringify({prefs,setupDone,chats,chatId}),
+          );
+          storageIssue = false;
+          return true;
+        } catch {
+          if (!storageIssue)
+            toast("Browser storage is unavailable. Changes will last for this session.");
+          storageIssue = true;
+          return false;
+        }
+      }
+      function queueSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(save, 120);
+      }
+      window.addEventListener("pagehide", save);
+      function toast(msg) {
+        const t = $("#toast");
+        t.textContent = msg;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (t.textContent = ""), 3600);
+      }
+      const reduced = () => prefs.reduce || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const graphicsProfiles={
+        Performance:{particleQ:"Sparse",motionQ:"Minimal",blur:false,fps:15,resolution:"0.65",density:12,ambient:false},
+        Balanced:{particleQ:"Standard",motionQ:"Smooth",blur:true,fps:30,resolution:"1",density:32,ambient:true},
+        Ultra:{particleQ:"Detailed",motionQ:"Rich",blur:true,fps:45,resolution:"1.25",density:60,ambient:true}
+      };
+      function resolveStyle(){const t=themes[prefs.theme],g=graphicsProfiles[prefs.quality];return {
+        ...prefs,...g,bg:t[0],surface:t[1],ground:prefs.theme==="Moss"?"#53725a":t[2],density:prefs.particles?g.density:0,
+        pinned:!prefs.autoHide,tips:true,labels:false,indicator:"Line",dockSize:46,dockOpacity:97,sensitivity:18,delay:430,
+        texture:17,blend:90,light:23,radiusLight:235,follow:65,brightness:100,grid:prefs.habitat==="Grid"?42:4,
+        size:2,pColor:t[2],pAlpha:47,pSpeed:43,speed:48,mouse:true,pause:true,calm:!prefs.animated,shadows:true,shadowQ:"Soft",
+        font:"Geist",text:16,radius:11,opacity:98,borders:true,focus:true,cursorColor:prefs.accent,smooth:12,
+        date:prefs.clock,clockFormat:"12-hour"
+      }}
+      let stylePrefs=resolveStyle();const visiblePrefs=()=>stylePrefs;
+      function setPref(k,v){if(!valid(k,v))return;prefs[k]=v;if(k==="theme")prefs.accent=themes[v][2];apply();sync(k);queueSave();}
+      function tabIcon(){const [bg,fg,shape]={
+        "Moss mark":["#19281e",prefs.accent,"rect"],"Forest disc":["#3b5a42","#ecf1d8","circle"],
+        "Night sky":["#20263a","#b6c3ea","circle"],"Monochrome":["#181918","#f2f2ec","rect"]
+      }[prefs.favicon];
+      const badge=shape==="circle"?'<circle cx="26" cy="26" r="25"/>':'<rect width="52" height="52" rx="12"/>';
+      return "data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><g fill="'+bg+'">'+badge+'</g><path transform="translate(4 8) scale(.91)" fill="'+fg+'" d="'+markPath+'"/></svg>')}
+      function updateTab(){document.title=prefs.tab;const url=tabIcon();if($("#favicon").getAttribute("href")!==url)$("#favicon").href=url;const preview=$("#tabPreview");if(preview){preview.querySelector("img").src=url;preview.querySelector("span").textContent=prefs.tab;}}
+      function sync(k) {
+        $$("[data-key]").forEach((el) => {
+          const key = el.dataset.key,
+            v = prefs[key];
+          if (el.matches("input[type=checkbox]")) el.checked = v;
+          else if (el.matches("input,select")) el.value = v;
+          if (el.nextElementSibling?.matches("output")) el.nextElementSibling.value = v;
+        });
+        $$("[data-theme]").forEach((b) => {
+          b.classList.toggle("on", prefs.theme === b.dataset.theme);
+          b.setAttribute("aria-pressed", String(prefs.theme === b.dataset.theme));
+        });
+        $$("[data-set]").forEach((b) => {
+          const on = prefs[b.dataset.set] === b.dataset.val;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+
+        if (modalType === "setup" && setupStep === 1)
+          $$(".choice [data-tick]").forEach((el) => (el.hidden = el.dataset.tick !== prefs.quality));
+        if (modalType === "setup" && setupStep === 2) updateSample();
+      }
+      function lum(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        return ((n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114) / 255;
+      }
+      function apply() {
+        stylePrefs=resolveStyle();updateTab();
+        const p = visiblePrefs(),
+          st = document.documentElement.style,
+          t = themes[p.theme];
+        Object.entries({
+          "--bg": p.bg,
+          "--surface": p.surface,
+          "--accent": p.accent,
+          "--onaccent": lum(p.accent) > 0.52 ? "#102017" : "#f5f7ef",
+          "--ink": t[3],
+          "--muted": t[4],
+          "--line": p.borders ? "color-mix(in srgb,var(--ink) 14%,transparent)" : "transparent",
+          "--radius": p.radius + "px",
+          "--panel": "color-mix(in srgb,var(--surface) " + p.opacity + "%,transparent)",
+          "--shadow": p.shadows
+            ? { Low: "0 2px 7px #0002", Soft: "0 12px 45px #0003", Deep: "0 18px 65px #0006" }[p.shadowQ]
+            : "none",
+          "--speed": { Minimal: 100, Smooth: 185, Rich: 260 }[p.motionQ] + "ms",
+          "--blur": p.blur ? "4px" : "0px",
+          "--ds": p.dockSize + "px",
+          "--dock-alpha": p.dockOpacity + "%",
+          "--ambient": p.ambient ? 1 : 0,
+          "--grain": p.texture / 180,
+          "--blend": p.blend / 100,
+          "--pointer-color": p.cursorColor,
+          "--pointer-size": p.cursorSize + "px",
+          "--font": {
+            Geist: 'Geist,"Segoe UI",Arial,sans-serif',
+            Humanist: '"Trebuchet MS",Calibri,sans-serif',
+            Serif: "Georgia,serif",
+            Monospace: "Consolas,monospace",
+          }[p.font],
+        }).forEach(([k, v]) => st.setProperty(k, v));
+        st.fontSize = (p.text * (p.big ? 1.15 : 1) * p.scale) / 100 + "px";
+        document.body.classList.toggle("less-motion", reduced() || p.calm);
+        document.body.classList.toggle("contrast", p.contrast);
+        document.body.classList.toggle("quietfocus", !p.focus);
+        document.body.classList.toggle("hovercue", p.hover);
+        $("#world").style.filter = p.brightness === 100 ? "" : "brightness(" + p.brightness + "%)";
+        $("#hot").style.height = p.sensitivity + "px";
+        $("#dock").dataset.ind = p.indicator;
+        paintScene(p);
+        restartFX();
+        setCursor(p);
+        updateHome();
+        renderDock();
+        updateClock();
+      }
+      function icoButton(action, i, label) {
+        return (
+          '<button type="button" class="ib" data-act="' +
+          esc(action) +
+          '" title="' +
+          esc(label) +
+          '" aria-label="' +
+          esc(label) +
+          '">' +
+          icon(i) +
+          "</button>"
+        );
+      }
+      function btn(action, label, i = "", cl = "b") {
+        return (
+          '<button type="button" class="' +
+          cl +
+          '" data-act="' +
+          esc(action) +
+          '">' +
+          (i ? icon(i) : "") +
+          esc(label) +
+          "</button>"
+        );
+      }
+      function navButton(p, cl = "pill") {
+        return '<button class="' + cl + '" data-page="' + p + '">' + icon(p) + esc(p) + "</button>";
+      }
+      function debounce(fn, ms = 90) {
+        let t;
+        return (...args) => {
+          clearTimeout(t);
+          t = setTimeout(() => fn(...args), ms);
+        };
+      }
+      // Generate the static forest once. The canvas handles only interactive effects.
+      function rng(seed) {
+        return () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+      }
+      function hill(x, layer) {
+        return (
+          490 +
+          layer * 46 +
+          Math.sin(x / (155 - layer * 11) + layer * 0.85) * (36 + layer * 4) +
+          Math.sin(x / 65 + layer * 1.5) * 10 +
+          Math.sin(x / 25 + layer) * 3
+        );
+      }
+      function landscape(art = false) {
+        const r = rng(art ? 606 : 507),
+          h = 800,
+          w = 1440;
+        let out = "";
+        const gid = art ? "a" : "w";
+        out +=
+          '<defs><linearGradient id="sky' +
+          gid +
+          '" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="var(--bg)"/><stop offset=".72" stop-color="var(--sky)"/><stop offset="1" stop-color="var(--bg)"/></linearGradient><radialGradient id="air' +
+          gid +
+          '"><stop stop-color="var(--mist)" stop-opacity=".21"/><stop offset="1" stop-color="var(--mist)" stop-opacity="0"/></radialGradient></defs><rect width="1440" height="800" fill="url(#sky' +
+          gid +
+          ')"/><ellipse opacity="var(--ambient,1)" cx="735" cy="410" rx="610" ry="330" fill="url(#air' +
+          gid +
+          ')"/>';
+        for (let i = 0; i < 103; i++) {
+          let x = r() * w,
+            y = r() * 515;
+          out +=
+            '<circle cx="' +
+            x.toFixed(1) +
+            '" cy="' +
+            y.toFixed(1) +
+            '" r="' +
+            (0.5 + r() * 0.95).toFixed(1) +
+            '" fill="var(--mist)" opacity="' +
+            (0.1 + r() * 0.4).toFixed(2) +
+            '"/>';
+        }
+        const mx = art ? 985 : 1080,
+          my = art ? 397 : 244,
+          mr = art ? 43 : 28;
+        out +=
+          '<g opacity=".56" stroke="var(--mist)" fill="none"><circle cx="' +
+          mx +
+          '" cy="' +
+          my +
+          '" r="' +
+          mr +
+          '" fill="var(--mist)" fill-opacity=".16"/>';
+        for (let y = -mr + 3; y < mr; y += 4) {
+          const dx = Math.sqrt(mr * mr - y * y);
+          out +=
+            '<path opacity=".48" d="M' +
+            (mx - dx).toFixed(1) +
+            " " +
+            (my + y) +
+            "h" +
+            (dx * 2).toFixed(1) +
+            '"/>';
+        }
+        out += "</g>";
+        for (let l = 0; l < 6; l++) {
+          const fill = "color-mix(in srgb,var(--ground) " + (54 - l * 8) + "%,var(--bg))";
+          let points = [];
+          for (let x = -10; x <= 1450; x += 8) points.push(x + "," + hill(x, l).toFixed(1));
+          out +=
+            '<path d="M' +
+            points.join(" L") +
+            ' V810 H-10Z" fill="' +
+            fill +
+            '"/><path d="M' +
+            points.join(" L") +
+            '" fill="none" stroke="var(--mist)" opacity=".13" stroke-width="1.15"/>';
+          if (l > 0) {
+            let trunks = "";
+            for (let x = -12; x < 1452;) {
+              let th = (3 + r() * 13) * (l * 0.48 + 0.65);
+              if (art) th *= 1.25;
+              let y = hill(x, l) + 3;
+              trunks += treePath(x, y, th, r);
+              x += l > 3 ? 5 + r() * 7 : 4 + r() * 6;
+            }
+            out += '<path d="' + trunks + '" fill="' + fill + '"/>';
+          }
+          for (let j = 0; j < (l === 5 ? 12 : 5); j++) {
+            let dx = r() * 180 - 100,
+              d = "";
+            for (let x = dx; x < 1460; x += 12) {
+              let y = hill(x + j * 2, l) + 5 + j * 5 + Math.sin(x / 41 + j) * 2;
+              d += (x === dx ? "M" : "L") + x.toFixed(0) + " " + y.toFixed(1);
+            }
+            out +=
+              '<path d="' +
+              d +
+              '" fill="none" stroke="var(--mist)" stroke-width=".75" opacity="' +
+              (l === 5 ? 0.1 : 0.13) +
+              '"/>';
+          }
+        }
+        return out;
+      }
+      function treePath(x, y, h, r) {
+        const n = 5,
+          w = h * (0.15 + r() * 0.075),
+          a = [[x, y - h]];
+        for (const side of [1, -1]) {
+          const pts = [];
+          for (let i = 1; i <= n; i++) {
+            const f = i / n;
+            pts.push(
+              [x + side * w * f, y - h + h * f * 0.87],
+              [x + side * w * f * 0.53, y - h + h * f * 0.81],
+            );
+          }
+          if (side === 1) a.push(...pts, [x + w * 0.09, y], [x - w * 0.09, y]);
+          else a.push(...pts.reverse());
+        }
+        return "M" + a.map((v) => v.map((a) => a.toFixed(1)).join(" ")).join("L") + "Z";
+      }
+      const forestArt = landscape(true),
+        forestWorld = landscape(),
+        pals = (p) =>
+          "--sky:color-mix(in srgb," +
+          p.ground +
+          " 32%," +
+          p.bg +
+          ");--mist:" +
+          p.accent +
+          ";--ground:" +
+          p.ground +
+          ";--bg:" +
+          p.bg +
+          ";";
+      const forestSVG = (art, p) =>
+        '<svg xmlns="http://www.w3.org/2000/svg" class="land" viewBox="' +
+        (art ? "290 270 860 410" : "0 0 1440 800") +
+        '" preserveAspectRatio="xMidYMid slice" style="' +
+        pals(p) +
+        '">' +
+        (art ? forestArt : forestWorld) +
+        "</svg>";
+      let sceneKey = "";
+      function paintScene(p) {
+        const scene = $("#scenery"),
+          key = [p.habitat, p.bg, p.ground, p.accent, p.ambient].join("|");
+        if (key === sceneKey) return;
+        sceneKey = key;
+        if (p.habitat === "Forest") {
+          if (!scene.firstElementChild) scene.innerHTML = forestSVG(false, p);
+          else scene.firstElementChild.style.cssText = pals(p);
+        } else if (scene.firstElementChild) scene.replaceChildren();
+        scene.style.setProperty("--ambient", p.ambient ? 1 : 0);
+        const wash =
+          "radial-gradient(ellipse at 52% 65%,color-mix(in srgb," +
+          p.ground +
+          " 30%," +
+          p.bg +
+          ") 0%,transparent 65%)";
+        scene.style.background =
+          p.habitat === "Midnight"
+            ? "linear-gradient(145deg,color-mix(in srgb," + p.bg + " 45%,#030506),#080b0d)"
+            : p.ambient
+              ? wash
+              : "none";
+      }
+      const canvas = $("#fx"),
+        ctx = canvas.getContext("2d", { alpha: true }),
+        random = rng(2804),
+        motes = Array.from({ length: 128 }, () => ({
+          x: random(),
+          y: random(),
+          s: 0.35 + random(),
+          phase: random() * 6.28,
+        }));
+      let mx = innerWidth * 0.55,
+        my = innerHeight * 0.46,
+        lx = mx,
+        ly = my,
+        fxID = 0,
+        lastFrame = 0,
+        ambientTime = 0,
+        dirty = true;
+      function restartFX() {
+        dirty = true;
+        if (!fxID && !document.hidden) fxID = requestAnimationFrame(drawFX);
+      }
+      function drawFX(now) {
+        fxID = 0;
+        if (document.hidden) return;
+        const p = visiblePrefs(),
+          live =
+            !reduced() &&
+            !p.calm &&
+            p.animated &&
+            (!p.pause || document.hasFocus()) &&
+            !["Settings", "Moss AI","Games"].includes(page),
+          moving = live && p.speed > 0;
+        const frame = 1000 / Number(p.fps);
+        if (!dirty && now - lastFrame < frame - 1) {
+          if (live) fxID = requestAnimationFrame(drawFX);
+          return;
+        }
+        const dt = Math.min(75, Math.max(0, now - lastFrame));
+        lastFrame = now;
+        if (moving) ambientTime += (dt * 0.001 * p.speed) / 50;
+        dirty = false;
+        const w = innerWidth,
+          h = innerHeight,
+          res = Math.min(parseFloat(p.resolution), devicePixelRatio || 1, 1600 / w),
+          cw = Math.round(w * res),
+          ch = Math.round(h * res);
+        if (cw !== canvas.width || ch !== canvas.height) {
+          canvas.width = cw;
+          canvas.height = ch;
+        }
+        ctx.setTransform(res, 0, 0, res, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        if (["Settings", "Moss AI","Games"].includes(page)) return;
+        const t = ambientTime,
+          r = Math.max(0.035, 1 - p.follow / 100);
+        lx += (mx - lx) * (live ? r : 1);
+        ly += (my - ly) * (live ? r : 1);
+        function glow(x, y, rad, c, alpha) {
+          const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+          g.addColorStop(0, c);
+          g.addColorStop(1, c + "00");
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = g;
+          ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+        }
+        if (p.ambient && p.habitat === "Aurora") {
+          for (let i = 0; i < 3; i++) {
+            ctx.save();
+            ctx.scale(1, 0.47);
+            glow(
+              w * (0.2 + i * 0.3) + Math.sin(t * 0.13 + i) * w * 0.15,
+              h * (0.7 + i * 0.08) + Math.cos(t * 0.12 + i) * h * 0.2,
+              w * 0.47,
+              [p.ground, p.accent, "#6f7899"][i],
+              0.32,
+            );
+            ctx.restore();
+          }
+        }
+        if (p.habitat === "Contour") {
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = p.accent;
+          ctx.globalAlpha = 0.19;
+          for (let j = -8; j < 38; j++) {
+            ctx.beginPath();
+            for (let x = -8; x < w + 15; x += 15) {
+              const y =
+                j * 25 +
+                Math.sin(x / 235 + j * 0.12 + t * 0.07) * 47 +
+                Math.cos(x / 115 - j * 0.14) * 21 +
+                Math.sin(x / 490 + j * 0.17) * 46;
+              x === -8 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+        }
+        if (p.habitat === "Grid" || p.grid > 0) {
+          const gap = 48;
+          ctx.strokeStyle = p.accent;
+          ctx.globalAlpha = p.grid / (p.habitat === "Grid" ? 160 : 640);
+          ctx.lineWidth = 0.65;
+          ctx.beginPath();
+          for (let x = 0; x < w; x += gap) {
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+          }
+          for (let y = 0; y < h; y += gap) {
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+          }
+          ctx.stroke();
+          if (p.habitat === "Grid" && p.mouse) {
+            ctx.fillStyle = p.accent;
+            ctx.globalAlpha = 0.12;
+            ctx.fillRect(Math.floor(lx / gap) * gap, Math.floor(ly / gap) * gap, gap, gap);
+          }
+        }
+        if (p.mouse && p.spot && !p.calm) glow(lx, ly, p.radiusLight, p.accent, p.light / 650);
+        if (["Forest", "Fireflies", "Aurora", "Midnight"].includes(p.habitat)) {
+          const n = Math.min(
+              128,
+              Math.round(p.density * { Sparse: 0.24, Standard: 0.72, Detailed: 1.25 }[p.particleQ]),
+            ),
+            v = (t * p.pSpeed) / 50;
+          for (let i = 0; i < n; i++) {
+            let a = motes[i],
+              x = (a.x * w + Math.sin(v * 0.12 + a.phase) * 9 + v * a.s * 1.5) % (w + 10),
+              y = (((a.y * h - v * a.s * 2.5) % (h + 10)) + h + 10) % (h + 10),
+              size = p.size * a.s * (p.habitat === "Fireflies" ? 0.95 : 0.65);
+            if (p.habitat === "Fireflies" && p.ambient) glow(x, y, size * 4, p.pColor, 0.11);
+            ctx.globalAlpha = (p.pAlpha / 100) * (0.55 + 0.32 * Math.sin(v * 0.7 + a.phase));
+            ctx.fillStyle = p.pColor;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+        if (live && (moving || Math.abs(mx - lx) + Math.abs(my - ly) > 1))
+          fxID = requestAnimationFrame(drawFX);
+      }
+      window.addEventListener("resize", () => {
+        restartFX();
+
+      });
+      document.addEventListener("visibilitychange", () => {
+        cancelAnimationFrame(fxID);
+        fxID = 0;
+        if (!document.hidden) restartFX();
+        else save();
+      });
+      window.addEventListener("focus", restartFX);
+      window.addEventListener("blur", restartFX);
+      matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => apply());
+
+      // Application shell and client-side destinations.
+      function chrome() {
+        const tool=(id,action,label,i)=>'<button id="'+id+'" class="ib" data-browser="'+action+'" title="'+label+'" aria-label="'+label+'">'+icon(i)+'</button>';
+$("#chrome").innerHTML='<button class="brand browser-brand" data-page="Home" aria-label="Moss home">'+mark()+' Moss</button><div class="browser-nav">'+tool("navBack","back","Back","backward")+tool("navForward","forward","Forward","forward")+tool("navReload","reload","Reload Moss","refresh")+'</div><form class="location-form" id="locationForm">'+icon("north")+'<input aria-label="Address or search" id="locationField" autocomplete="off" spellcheck="false"></form><div class="window-tools"><span id="date" class="top-date"></span><time id="clock" class="mono"></time><span class="vr" id="timeSep"></span>'+tool("fullscreen","fullscreen","Enter fullscreen","expandView")+icoButton("palette","command","Commands")+icoButton("settings","Settings","Settings")+'</div>';refreshBrowserBar();
+        updateClock();
+      }
+      function updateClock() {
+        const c = $("#clock"),
+          d = $("#date");
+        if (!c || !d) return;
+        const p = visiblePrefs(),
+          now = new Date();
+        c.hidden = !p.clock;
+        d.hidden = !p.date;
+        $("#timeSep").hidden = !p.clock && !p.date;
+        c.textContent = now.toLocaleTimeString([], {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: p.clockFormat === "12-hour",
+        });
+        d.textContent = now.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+        const g = $("#hello");
+        if (g) {
+          const h = now.getHours();
+          g.textContent =
+            (h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening") +
+            (p.nickname ? ", " + p.nickname : "");
+        }
+      }
+      function home(){return '<section class="view home" aria-label="Homepage"><div class="home-core"><div id="homeLogo">'+wordmark+'</div><form class="websearch" id="websearch">'+icon("search")+'<input id="webquery" type="search" maxlength="3000" autocomplete="off" aria-label="Search the web"><button class="ib" type="submit" aria-label="Search">'+icon("enter")+'</button></form><div class="shortcuts">'+["Games","Apps","Moss AI"].map(p=>navButton(p)).join("")+'</div></div><footer class="homefoot"><button data-act="background" class="habitat">'+icon("forest")+'<span id="habitatName"></span>'+icon("down")+'</button></footer></section>'}
+      function updateHome(){if(!$("#webquery"))return;$("#webquery").placeholder="Search with "+prefs.provider;$("#habitatName").textContent=prefs.habitat;updateClock()}
+      let dockKey = "";
+      function renderDock() {
+        const p = visiblePrefs(),
+          k = [p.tips, p.labels].join("|"),
+          d = $("#dock");
+        if (k !== dockKey) {
+          dockKey = k;
+          d.innerHTML =
+            pages
+              .map(
+                (n) =>
+                  '<button class="dockbutton" aria-label="' +
+                  n +
+                  '" ' +
+                  (page === n ? 'aria-current="page"' : "") +
+                  ' data-page="' +
+                  n +
+                  '">' +
+                  icon(n) +
+                  (p.labels ? '<span class="docklabel">' + n + "</span>" : "") +
+                  (p.tips ? '<span class="tip" aria-hidden="true">' + n + "</span>" : "") +
+                  "</button>",
+              )
+              .join("") + '<i class="dock-beacon" aria-hidden="true"></i>';
+        }
+        for (const b of d.querySelectorAll(".dockbutton")) {
+          if (b.dataset.page === page) b.setAttribute("aria-current", "page");
+          else b.removeAttribute("aria-current");
+        }
+        requestAnimationFrame(() => {
+          const active = d.querySelector("[aria-current]"),
+            dot = d.querySelector(".dock-beacon");
+          if (active && dot) {
+            dot.style.width = (p.indicator === "Line" ? Math.round(active.offsetWidth * 0.45) : 5) + "px";
+            dot.style.left = active.offsetLeft + active.offsetWidth / 2 + "px";
+          }
+        });
+        if (p.pinned) showDock();
+        else if (!d.matches(":hover,:focus-within") && !$("#hot").matches(":hover")) hideDock();
+      }
+      function showDock() {
+        clearTimeout(hideTimer);
+        $("#dock").classList.add("open");
+      }
+
+      function hideDock() {
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          if (
+            !visiblePrefs().pinned &&
+            !$("#dock").matches(":hover,:focus-within") &&
+            !$("#hot").matches(":hover")
+          )
+            $("#dock").classList.remove("open");
+        }, visiblePrefs().delay);
+      }
+      for (let el of [$("#hot"), $("#dock")]) {
+        el.addEventListener("pointerenter", showDock);
+        el.addEventListener("pointerleave", hideDock);
+      }
+      $("#dock").addEventListener("focusin", showDock);
+      $("#dock").addEventListener("focusout", hideDock);
+      function magnify(target) {
+        const buttons = $$(".dockbutton"),
+          at = buttons.indexOf(target),
+          p = visiblePrefs(),
+          mag = reduced() || p.calm ? 0 : p.mag / 100;
+        buttons.forEach((b, i) => {
+          const distance = Math.abs(i - at),
+            amount = at < 0 ? 0 : distance === 0 ? mag : distance === 1 ? mag * 0.27 : 0;
+          b.style.setProperty("--mag", 1 + amount);
+          b.style.setProperty("--lift", -amount * 13 + "px");
+        });
+      }
+      $("#dock").addEventListener("pointerover", (e) => magnify(e.target.closest(".dockbutton")));
+      $("#dock").addEventListener("pointerleave", () => magnify(null));
+      const emptyCopy = {
+        Games: "The Moss arcade is coming soon.",
+        Proxy: "The proxy destination is coming soon.",
+        Apps: "The Moss app library is coming soon.",
+        "Chat Room": "The community chat room is coming soon.",
+      };
+      function specimen(n) {
+        const sketches = {
+          Games:
+            '<path d="M60 53q4-13 16-13h49q12 0 16 13l6 30q3 16-11 14l-17-13H83L66 97q-15 3-12-13z"/><path d="M69 61h19m-9.5-9.5v19"/><circle cx="120" cy="59" r="4"/><circle cx="131" cy="69" r="4"/><path d="M91 75h5m7 0h5"/>',
+          Proxy:
+            '<ellipse cx="100" cy="68" rx="38" ry="37"/><ellipse cx="100" cy="68" rx="17" ry="37"/><path d="M63 68h73m-66-19q28 10 59 0m-58 38q28-10 58 0"/><path d="M46 91q-5-10 18-25m72-8q34-1 16 15-22 22-80 25"/>',
+          Apps: '<path d="m52 56 48-23 48 23-48 23z M52 69l48 23 48-23M52 82l48 23 48-23"/><path opacity=".55" d="m76 45 48 22m-48 0 48-22"/>',
+          "Chat Room":
+            '<path d="M56 37h65q6 0 6 7v36H82L64 94V80H51V44q0-7 5-7z"/><path d="M133 56h14v41h-10v12l-17-12H93V86"/><path d="M69 53h40m-40 11h27"/>',
+        };
+        return (
+          '<svg class="specimen" viewBox="0 0 200 140" fill="none" aria-hidden="true"><g stroke="currentColor" opacity=".22" stroke-width=".8"><circle cx="100" cy="70" r="58" stroke-dasharray="2 5"/><path d="M10 70h32m116 0h32M100 2v18m0 100v18M21 17h9m-4-4v8m145 99h9m-4-4v8"/></g><g stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          sketches[n] +
+          "</g></svg>"
+        );
+      }
+      function renderPage() {
+        chrome();
+
+        const main = $("#main");
+        if (page === "Home") {
+          main.innerHTML = home();
+          updateHome();
+        } else if(page==="Proxy"){main.innerHTML=browserView();
+        } else if (page === "Settings") {
+          main.innerHTML = settingsShell();
+          settingsContents();
+        } else if (page === "Moss AI") {
+          ensureChat();
+          main.innerHTML = aiShell();
+          updateChats();
+          fillChat();
+        } else {
+          main.innerHTML =
+            '<section class="view empty-page"><div class="empty-inner">' +
+            specimen(page) +
+            "<h1>" +
+            page +
+            "</h1><p>" +
+            emptyCopy[page] +
+            "</p>" +
+            btn("home", "Return home", "Home") +
+            "</div></section>";
+        }
+        updateTab();refreshBrowserBar();
+        renderDock();
+        restartFX();
+      }
+      function navigate(p,record=true) {
+        if (!pages.includes(p)) return;
+        if ($("#modal").open) closeModal();
+        if ($("#actionModal").open) $("#actionModal").close();
+        if(record)recordRoute(p);
+        $("#toast").textContent = "";
+        page = p;
+        settingQuery = "";
+        chatQuery = "";
+        apply();
+        renderPage();
+        $("#main").focus({ preventScroll: true });
+        playTone("nav");
+        save();
+        hideDock();
+      }
+      const catInfo={Appearance:"Colors, landscape, and interface size.",Graphics:"Choose how Moss runs on this device.",Mouse:"Pointer shape and click feedback.",Navigation:"The dock and your browser tab.",General:"Search, sound, and homepage preferences."};
+      let fieldId = 0;
+      function control(k, compact = false) {
+        const f = schema[k],
+          v = prefs[k],
+          id = "field-" + ++fieldId,
+          attrs = ' id="' + id + '" data-key="' + k + '"';
+        let el = "";
+        if (f.type === "toggle")
+          el = '<input type="checkbox" class="switch" role="switch"' + attrs + (v ? " checked" : "") + ">";
+        if (f.type === "range")
+          el =
+            '<input type="range"' +
+            attrs +
+            ' min="' +
+            f.opts[0] +
+            '" max="' +
+            f.opts[1] +
+            '" step="' +
+            f.opts[2] +
+            '" value="' +
+            v +
+            '"><output for="' +
+            id +
+            '">' +
+            v +
+            "</output>";
+        if (f.type === "color") el = '<input type="color"' + attrs + ' value="' + v + '">';
+        if (f.type === "text")
+          el =
+            '<input type="text" maxlength="64" class="textinput" placeholder="Your name"' +
+            attrs +
+            ' value="' +
+            esc(v) +
+            '">';
+        if (f.type === "select")
+          el =
+            "<select" +
+            attrs +
+            ">" +
+            f.opts
+              .map((n) => "<option" + (v === n ? " selected" : "") + ">" + esc(n) + "</option>")
+              .join("") +
+            "</select>";
+        return (
+          '<div class="setting"><div><label for="' +
+          id +
+          '">' +
+          f.label +
+          "</label>" +
+          (!compact && f.desc ? '<span class="desc">' + esc(f.desc) + "</span>" : "") +
+          '</div><div class="controls">' +
+          el +
+          "</div></div>"
+        );
+      }
+      function swatches() {
+        return (
+          '<div class="swatches">' +
+          Object.entries(themes)
+            .map(
+              ([k, t]) =>
+                '<button class="swatch ' +
+                (k === prefs.theme ? "on" : "") +
+                '" data-theme="' +
+                k +
+                '" aria-pressed="' +
+                (k === prefs.theme) +
+                '"><span class="chips" aria-hidden="true">' +
+                [t[0], t[1], t[2]].map((c) => '<i style="background:' + c + '"></i>').join("") +
+                "</span>" +
+                k +
+                "</button>",
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      function segments(k) {
+        return (
+          '<div class="seg" role="group" aria-label="' +
+          schema[k].label +
+          '">' +
+          schema[k].opts
+            .map(
+              (v) =>
+                '<button data-set="' +
+                k +
+                '" data-val="' +
+                v +
+                '" class="' +
+                (prefs[k] === v ? "on" : "") +
+                '" aria-pressed="' +
+                (prefs[k] === v) +
+                '">' +
+                v +
+                "</button>",
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      const actionsInfo={onboard:["Reopen setup","Revisit the six setup steps.","General"],reset:["Reset settings","Restore the Moss defaults and keep your library and drafts.","General"]};
+      function actionRow(k) {
+        const [name, desc] = actionsInfo[k];
+        return (
+          '<div class="setting"><div><span class="slabel">' +
+          name +
+          '</span><span class="desc">' +
+          desc +
+          "</span></div>" +
+          btn(
+            k,
+            {
+              onboard: "Open setup",
+              reset: "Reset",
+              exportSettings: "Export",
+              importSettings: "Import",
+              clearChats: "Clear",
+              clearDrafts: "Clear",
+              links: "Edit",
+            }[k],
+          ) +
+          "</div>"
+        );
+      }
+      function settingsShell() {
+        return (
+          '<section class="view shell"><aside class="side"><h2 class="sidehead">Settings</h2><label class="filter">' +
+          icon("search") +
+          '<input id="settingQuery" type="search" placeholder="Find a setting" aria-label="Find a setting"></label><nav class="navlist" aria-label="Settings categories">' +
+          Object.entries(cats)
+            .map(([n, i]) => '<button class="navitem" data-cat="' + n + '">' + icon(i) + n + "</button>")
+            .join("") +
+          '</nav></aside><div class="content" id="settingScroll"><div id="settingContent" class="content-inner"></div></div></section>'
+        );
+      }
+      function settingsContents() {
+        const q = settingQuery.trim().toLowerCase(),
+          box = $("#settingContent");
+        if (!box) return;
+        $$("[data-cat]").forEach((b) => {
+          b.classList.toggle("on", !q && b.dataset.cat === category);
+          b.setAttribute("aria-pressed", String(!q && b.dataset.cat === category));
+        });
+        const keys = Object.keys(schema).filter((k) =>
+          q
+            ? (schema[k].label + " " + schema[k].cat + " " + schema[k].desc).toLowerCase().includes(q)
+            : schema[k].cat === category,
+        );
+        let a = Object.keys(actionsInfo).filter((k) =>
+          q
+            ? actionsInfo[k].join(" ").toLowerCase().includes(q)
+            : actionsInfo[k][2] === category || (category === "General" && k === "reset"),
+        );
+        let rows = keys
+          .map((k) => {
+            if (!q && k === "theme") return '<div class="settings-themes">' + swatches() + "</div>";
+            if (!q && k === "quality")
+              return (
+                '<div class="setting"><span class="slabel">Graphics preset</span>' + segments(k) + "</div>"
+              );
+            return control(k);
+          })
+          .join("");
+
+        box.innerHTML =
+          '<div class="section-head">' +
+          icon(q ? "search" : cats[category]) +
+          "<div><h1>" +
+          esc(q ? "Search results" : category) +
+          "</h1><p>" +
+          esc(q ? "Matches for “" + settingQuery + "”" : catInfo[category]) +
+          "</p></div></div>" +
+          (rows ? '<div class="group">' + rows + "</div>" : "") +
+          (a.length ? '<div class="group">' + a.map(actionRow).join("") + "</div>" : "") +
+          (!rows && !a.length ? '<p class="muted">No matching settings. Try another word.</p>' : "");
+        $("#settingScroll").scrollTop = 0;
+      }
+      function openCategory(c, key) {
+        category = c;
+        navigate("Settings");
+        if (key)
+          requestAnimationFrame(() => {
+            const f =
+              $('[data-key="' + key + '"]') ||
+              (key === "theme" ? $("[data-theme]") : key === "quality" ? $('[data-set="quality"]') : null);
+            if (f) {
+              f.scrollIntoView({ block: "center" });
+              f.focus();
+            }
+          });
+      }
+      // Studio edits the same preferences as Settings. Comparison is a temporary preview.
+
+      function ensureChat() {
+        if (!chats.length) {
+          const c = { id: uid(), name: "New conversation", draft: "", auto: true };
+          chats.push(c);
+          chatId = c.id;
+          queueSave();
+        }
+        if (!chats.some((c) => c.id === chatId)) chatId = chats[0].id;
+      }
+      const activeChat = () => chats.find((c) => c.id === chatId);
+      function aiShell() {
+        return (
+          '<section class="view shell ai ' +
+          (collapsed ? "collapsed" : "") +
+          '"><aside class="side" ' +
+          (collapsed ? "inert" : "") +
+          '><div class="sidehead row between"><h2>Moss AI</h2>' +
+          icoButton("collapse", "sidebar", "Collapse conversations") +
+          "</div>" +
+          btn("newChat", "New conversation", "plus") +
+          '<label class="filter">' +
+          icon("search") +
+          '<input type="search" id="chatQuery" aria-label="Search conversations" placeholder="Find a conversation"></label><div class="chatlist" id="chats"></div></aside><div class="chatmain"><header class="chatbar row">' +
+          icoButton("collapse", "sidebar", "Toggle conversations") +
+          '<strong id="chatTitle"></strong></header><div class="chatcenter"><div class="ai-sigil">' +
+          icon("Moss AI") +
+          '</div><h1>What’s on your mind?</h1><p class="muted">Start with a thought, or try a prompt.</p><div class="prompts">' +
+          [
+            ["book", "Explain a new concept"],
+            ["code", "Help me plan a project"],
+            ["spark", "Brainstorm a story"],
+          ]
+            .map(([i, t]) => '<button class="pill" data-prompt="' + t + '">' + icon(i) + t + "</button>")
+            .join("") +
+          '</div></div><div class="composewrap"><form id="compose" class="compose"><textarea id="draft" aria-label="Message draft" rows="1" placeholder="Write a message…"></textarea><button class="ib" type="submit" title="Send message" aria-label="Send message">' +
+          icon("send") +
+          '</button></form><p class="composenote" id="composeNote" role="status">Drafts stay on this device. The AI service is coming soon.</p></div></div></section>'
+        );
+      }
+      function updateChats() {
+        const list = $("#chats");
+        if (!list) return;
+        const f = chats.filter((c) =>
+          (c.name + " " + c.draft).toLowerCase().includes(chatQuery.toLowerCase()),
+        );
+        list.innerHTML = f.length
+          ? f
+              .map(
+                (c) =>
+                  '<div class="chatrow ' +
+                  (c.id === chatId ? "on" : "") +
+                  '" data-chat="' +
+                  esc(c.id) +
+                  '"><button class="navitem" data-act="openChat">' +
+                  icon("message") +
+                  "<span>" +
+                  esc(c.name) +
+                  "</span></button>" +
+                  icoButton("renameChat", "edit", "Rename conversation") +
+                  icoButton("deleteChat", "trash", "Delete conversation") +
+                  "</div>",
+              )
+              .join("")
+          : '<p class="small-note">No matching conversations.</p>';
+      }
+      function autoGrow() {
+        const t = $("#draft");
+        if (t) {
+          t.style.height = "auto";
+          t.style.height = Math.min(t.scrollHeight + 2, parseFloat(getComputedStyle(t).maxHeight)) + "px";
+        }
+      }
+      function fillChat() {
+        const c = activeChat();
+        if (!c || !$("#draft")) return;
+        $("#chatTitle").textContent = c.name;
+        $("#draft").value = c.draft;
+        $("#composeNote").textContent = "Drafts stay on this device. The AI service is coming soon.";
+        autoGrow();
+      }
+      function updateDraft() {
+        const c = activeChat();
+        if (!c) return;
+        c.draft = $("#draft").value;
+        if (c.auto) {
+          c.name = c.draft.trim().split(/\r?\n/)[0].slice(0, 42) || "New conversation";
+          $("#chatTitle").textContent = c.name;
+          updateChats();
+        }
+        autoGrow();
+        queueSave();
+      }
+      function newChat() {
+        const c = { id: uid(), name: "New conversation", draft: "", auto: true };
+        chats.unshift(c);
+        chatId = c.id;
+        chatQuery = "";
+        if (page !== "Moss AI") navigate("Moss AI");
+        else {
+          $("#chatQuery").value = "";
+          updateChats();
+          fillChat();
+        }
+        $("#draft").focus();
+        save();
+      }
+
+      // Native dialogs manage focus trapping for setup, commands, and confirmations.
+      function openModal(kind, markup, cl = "") {
+        const m = $("#modal");
+        if (!m.open) retarget = document.activeElement;
+        modalType = kind;
+        m.className = "dialog " + cl;
+        m.innerHTML = markup;
+        m.setAttribute("aria-labelledby", "modalTitle");
+        if (!m.open) m.showModal();
+        const focus = m.querySelector("[data-first]") || m.querySelector("input,button,select");
+        focus?.focus({ preventScroll: true });
+      }
+      function closeModal() {
+        const m = $("#modal");
+        if (!m.open) return;
+        if (modalType === "setup") {
+          setupDone = true;
+          save();
+        }
+        modalType = "";
+        m.close();
+        if (retarget?.isConnected) retarget.focus({ preventScroll: true });
+        retarget = null;
+      }
+      $("#modal").addEventListener("cancel", (e) => {
+        e.preventDefault();
+        closeModal();
+      });
+      function artScene() {
+        return (
+          '<div class="art">' +
+          forestSVG(true, visiblePrefs()) +
+          mark("hero-mark") +
+          '<span class="plate">FOREST</span>' +
+          icoButton("skip", "close", "Skip setup") +
+          "</div>"
+        );
+      }
+      function previewMarkup() {
+        const p = visiblePrefs();
+        return (
+          '<div id="liveSample" style="height:4.6rem;position:relative;overflow:hidden;border-radius:var(--radius);border:1px solid var(--line);margin:.5rem 0;background:' +
+          p.bg +
+          '"></div>'
+        );
+      }
+      function updateSample() {
+        const el = $("#liveSample");
+        if (!el) return;
+        const p = prefs,
+          h = p.habitat;
+        const styles = {
+          Forest: "none",
+          Grid:
+            "repeating-linear-gradient(0deg,transparent 0 15px," +
+            p.accent +
+            "44 15px 16px),repeating-linear-gradient(90deg,transparent 0 15px," +
+            p.accent +
+            "44 15px 16px)",
+          Fireflies:
+            "radial-gradient(ellipse at 20% 70%," +
+            p.accent +
+            " 0 1px,transparent 3px),radial-gradient(ellipse at 72% 30%," +
+            p.accent +
+            " 0 2px,transparent 4px),radial-gradient(ellipse at 43% 55%," +
+            p.accent +
+            " 0 1px,transparent 3px)",
+          Aurora:
+            "radial-gradient(ellipse at 38% 55%," +
+            p.accent +
+            "66,transparent 60%),radial-gradient(ellipse at 78% 51%,#75849877,transparent 58%)",
+          Midnight: "linear-gradient(120deg," + p.bg + ",#090d11)",
+          Contour:
+            "repeating-radial-gradient(ellipse at 20% 150%," +
+            p.bg +
+            " 0 9px," +
+            p.accent +
+            "66 10px," +
+            p.bg +
+            " 11px 15px)",
+        };
+        el.style.backgroundColor = p.bg;
+        el.style.backgroundImage = styles[h];
+        el.innerHTML =
+          (h === "Forest"
+            ? forestSVG(true, p).replace('class="land"', 'class="land" width="100%" height="100%"')
+            : "") +
+          '<span style="position:absolute;bottom:6px;left:10px;background:var(--bg);color:var(--ink);padding:2px 6px;border-radius:4px;font-size:.72rem">' +
+          h +
+          "</span>";
+      }
+      const stepNames = ["Welcome", "Graphics", "Appearance", "Pointer", "Browser tab", "Ready"];
+      function onboarding(step = 0) {
+        setupStep = step;
+        let body = "",
+          title = "",
+          intro = "",
+          i = "";
+        if (step === 0) {
+          title = "Welcome to Moss.";
+          intro = "Set up your space for games and web searches. You can change these choices anytime.";
+        }
+        if (step === 1) {
+          title = "Choose your graphics.";
+          i = "graphics";
+          intro = "Pick a starting point for this device.";
+          body =
+            '<div class="stack" style="margin-top:.9rem">' +
+            qualities
+              .map(
+                (q, j) =>
+                  '<button class="choice ' +
+                  (prefs.quality === q ? "on" : "") +
+                  '" data-set="quality" data-val="' +
+                  q +
+                  '">' +
+                  icon(["layers", "graphics", "spark"][j]) +
+                  "<span>" +
+                  q +
+                  "<small>" +
+                  [
+                    "Fewer particles and lighter rendering.",
+                    "Gentle motion and a responsive spotlight.",
+                    "Richer lighting and finer motion.",
+                  ][j] +
+                  '</small></span><span data-tick="' +
+                  q +
+                  '" ' +
+                  (prefs.quality === q ? "" : "hidden") +
+                  ">" +
+                  icon("check") +
+                  "</span></button>",
+              )
+              .join("") +
+            "</div>";
+        }
+        if (step === 2) {
+          title = "Find your atmosphere.";
+          i = "palette";
+          body = swatches() + control("habitat", true) + previewMarkup();
+        }
+        if (step === 3) {
+          title = "Make your pointer yours.";
+          i = "cursor";
+          body =
+            ["cursor"].map((k) => control(k, true)).join("") +
+            '<div class="preview-pad">Move or click here to try it</div>';
+        }
+        if(step===4){title="Personalize your tab.";i="layers";body=control("tab",true)+control("favicon",true)+'<div id="tabPreview" class="tab-preview"><img alt=""><span></span>'+icon("close")+'</div>';}
+        if (step === 5) {
+          title = "Your space is ready.";
+          i = "forest";
+          intro = "Move to the bottom center to reveal the dock. Press Ctrl+K to find a page or setting.";
+          body =
+            '<div style="margin-top:.75rem">' +
+            [
+              ["Graphics", prefs.quality],
+              ["Appearance", prefs.theme + " · " + prefs.habitat],
+              ["Pointer", prefs.cursor],["Browser tab",prefs.tab],
+            ]
+              .map(
+                ([l, v]) =>
+                  '<div class="summary-line"><span>' + l + "</span><strong>" + esc(v) + "</strong></div>",
+              )
+              .join("") +
+            "</div>";
+        }
+        const top = step === 0 ? artScene() : "",
+          skip = step !== 0 ? icoButton("skip", "close", "Skip setup") : "";
+        openModal(
+          "setup",
+          top +
+            '<div class="dialog-body"><div class="row between"><div class="stepmeta"><span class="num">0' +
+            (step + 1) +
+            ' / 06</span><span class="metarule"></span>Setup</div>' +
+            skip +
+            "</div>" +
+            (i ? '<div class="intro-symbol">' + icon(i) + "</div>" : "") +
+            '<h2 id="modalTitle">' +
+            title +
+            "</h2>" +
+            (intro ? "<p>" + intro + "</p>" : "") +
+            body +
+            '</div><div class="dialog-foot">' +
+            (step === 0 ? btn("skip", "Skip setup", "", "quiet") : btn("back", "Back", "", "quiet")) +
+            '<span class="steps" aria-label="Step ' +
+            (step + 1) +
+            ' of 6">' +
+            stepNames
+              .map((n, j) => '<i class="' + (j === step ? "current" : j < step ? "done" : "") + '"></i>')
+              .join("") +
+            '</span><button data-first class="b primary" data-act="next">' +
+            (step === 5 ? "Enter Moss" : "Continue") +
+            "</button></div>",
+        );
+        updateSample();updateTab();
+      }
+      function ask({ title, body = "", value, confirm = "Save", content = "", run }) {
+        const m = $("#actionModal");
+        askCallback = run;
+        m.setAttribute("aria-labelledby", "actionTitle");
+        m.innerHTML =
+          '<form id="actionForm"><div class="dialog-body"><h2 id="actionTitle">' +
+          esc(title) +
+          "</h2>" +
+          (body ? "<p>" + esc(body) + "</p>" : "") +
+          (value !== undefined
+            ? '<label class="stack" style="margin-top:1rem"><span class="small-note">Name</span><input class="textinput" required maxlength="80" id="nameInput" style="max-width:none" value="' +
+              esc(value) +
+              '"></label>'
+            : "") +
+          content +
+          '<div class="error" id="actionError" role="status"></div></div><div class="dialog-foot">' +
+          btn("cancelAsk", "Cancel", "", "quiet") +
+          '<button class="b primary" type="submit">' +
+          esc(confirm) +
+          "</button></div></form>";
+        m.showModal();
+        const f = $("#nameInput");
+        if (f) {
+          f.focus();
+          f.select();
+        } else m.querySelector("button").focus();
+      }
+      function confirmDo(title, body, label, run) {
+        ask({ title, body, confirm: label, run });
+      }
+
+      function palette() {
+        const list = [];
+        const add = (label, kind, i, run) => list.push({ label, kind, i, run });
+        pages.forEach((p) => add(p, "Destination", p, () => navigate(p)));
+        Object.keys(themes).forEach((n) =>
+          add(n + " theme", "Theme", "palette", () => setPref("theme", n)),
+        );
+        habitats.forEach((n) =>
+          add(n + " background", "Background", "forest", () => setPref("habitat", n)),
+        );
+        qualities.forEach((n) => add(n + " graphics", "Graphics", "graphics", () => setPref("quality", n)));
+        add("New AI conversation", "Action", "plus", newChat);
+        add("Reopen setup", "Action", "spark", () => onboarding());
+
+        Object.entries(schema).forEach(([k, f]) =>
+          add(f.label, f.cat, cats[f.cat], () => openCategory(f.cat, k)),
+        );
+        Object.entries(actionsInfo).forEach(([k, [l, d, c]]) =>
+          add(l, c, cats[c], () => {
+            openCategory(c);
+            doAction(k);
+          }),
+        );
+        openModal(
+          "palette",
+          '<h2 id="modalTitle" hidden>Command palette</h2><label class="cmdinput">' +
+            icon("command") +
+            '<input id="cmdSearch" data-first placeholder="Search pages, settings, and actions…" aria-label="Search commands" role="combobox" aria-expanded="true" aria-controls="cmdList" autocomplete="off">' +
+            icoButton("closeModal", "close", "Close command palette") +
+            '</label><div class="cmdresults" id="cmdList" role="listbox"></div><div class="cmdfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span><span><kbd>Enter</kbd> Select</span><span><kbd>Esc</kbd> Close</span></div>',
+          "cmd",
+        );
+        palette.all = list;
+        filterCommands();
+      }
+      function filterCommands() {
+        const input = $("#cmdSearch");
+        if (!input) return;
+        palette.lastQuery = input.value;
+        const q = input.value.trim().toLowerCase().split(/\s+/);
+        commandItems = palette.all.filter((a) =>
+          q.every((v) => (a.label + " " + a.kind).toLowerCase().includes(v)),
+        );
+        commandIndex = 0;
+        $("#cmdList").innerHTML =
+          commandItems
+            .map(
+              (a, i) =>
+                '<button tabindex="-1" class="command" id="cmd-' +
+                i +
+                '" role="option" data-cmd="' +
+                i +
+                '">' +
+                icon(a.i) +
+                esc(a.label) +
+                "<small>" +
+                esc(a.kind) +
+                "</small></button>",
+            )
+            .join("") || '<p class="small-note" style="padding:1rem">No matching commands.</p>';
+        selectCommand(0);
+      }
+      function selectCommand(i) {
+        if (!commandItems.length) {
+          $("#cmdSearch").removeAttribute("aria-activedescendant");
+          return;
+        }
+        commandIndex = (i + commandItems.length) % commandItems.length;
+        $$(".command").forEach((b, j) => {
+          b.classList.toggle("on", j === commandIndex);
+          b.setAttribute("aria-selected", String(j === commandIndex));
+        });
+        const el = $("#cmd-" + commandIndex);
+        $("#cmdSearch").setAttribute("aria-activedescendant", el.id);
+        el.scrollIntoView({ block: "nearest" });
+      }
+      function runCommand(i) {
+        const a = commandItems[i];
+        if (a) {
+          closeModal();
+          a.run();
+        }
+      }
+
+      function doAction(a, el) {
+        const ch=chats.find(c=>c.id===el?.closest("[data-chat]")?.dataset.chat);
+        switch (a) {
+          case "home":
+            navigate("Home");
+            break;
+          case "settings":
+            navigate("Settings");
+            break;
+          case "palette":
+            palette();
+            break;
+          case "closeModal":
+            closeModal();
+            break;
+          case "focusDock":
+            showDock();
+            $("#dock button").focus();
+            break;
+          case "background":
+            openModal(
+              "habitats",
+              '<div class="dialog-body"><div class="row between"><h2 id="modalTitle">Background</h2>' +
+                icoButton("closeModal", "close", "Close backgrounds") +
+                '</div><div class="stack">' +
+                habitats
+                  .map(
+                    (h, i) =>
+                      '<button class="choice ' +
+                      (prefs.habitat === h ? "on" : "") +
+                      '" data-habitat="' +
+                      h +
+                      '">' +
+                      icon(["forest", "grid", "spark", "layers", "moon", "layers"][i]) +
+                      h +
+                      (prefs.habitat === h ? icon("check") : "") +
+                      "</button>",
+                  )
+                  .join("") +
+                "</div></div>",
+            );
+            break;
+          case "onboard":
+            onboarding();
+            break;
+          case "back":
+            onboarding(Math.max(0, setupStep - 1));
+            break;
+          case "next":
+            if (setupStep < 5) onboarding(setupStep + 1);
+            else {
+              closeModal();
+              navigate("Home");
+            }
+            break;
+          case "skip":
+            closeModal();
+            break;
+
+          case "cancelAsk":
+            $("#actionModal").close();
+            break;
+
+          case "reset":
+            confirmDo(
+              "Restore default settings?",
+              "Your preferences will return to the Moss defaults. Your library and conversations stay on this device.",
+              "Restore defaults",
+              () => {
+
+                prefs = fresh();
+
+                apply();
+                renderPage();
+                save();
+                toast("Default settings restored.");
+              },
+            );
+            break;
+
+          case "newChat":
+            newChat();
+            break;
+          case "collapse":
+            collapsed = !collapsed;
+            $(".ai").classList.toggle("collapsed", collapsed);
+            $(".ai .side").inert = collapsed;
+            $(".chatbar .ib").focus();
+            break;
+          case "openChat":
+            if (ch) {
+              chatId = ch.id;
+              updateChats();
+              fillChat();
+              save();
+              $("#draft").focus();
+            }
+            break;
+          case "renameChat":
+            if (ch)
+              ask({
+                title: "Rename conversation",
+                value: ch.name,
+                run: (name) => {
+                  ch.name = name;
+                  ch.auto = false;
+                  updateChats();
+                  fillChat();
+                  save();
+                },
+              });
+            break;
+          case "deleteChat":
+            if (ch)
+              confirmDo(
+                "Delete this conversation?",
+                "Its title and saved draft will be removed from this device.",
+                "Delete conversation",
+                () => {
+                  chats = chats.filter((c) => c.id !== ch.id);
+                  ensureChat();
+                  updateChats();
+                  fillChat();
+                  save();
+                },
+              );
+            break;
+        }
+      }
+      let audioCtx;
+      function playTone(kind){if(!prefs.sound||kind==="hover")return;
+        try {
+          audioCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state !== "running") audioCtx.resume().catch(() => {});
+          const osc = audioCtx.createOscillator(),
+            gain = audioCtx.createGain(),
+            t = audioCtx.currentTime;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime({ hover: 480, click: 390, nav: 560 }[kind], t);
+          osc.frequency.exponentialRampToValueAtTime(280, t + 0.07);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, 0.014), t + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.1);
+          osc.onended = () => {
+            osc.disconnect();
+            gain.disconnect();
+          };
+        } catch {}
+      }
+      const cursorShapes = {
+        "Moss pointer":
+          '<path d="m4 2 15 12-8 1-4 7z" fill="currentColor" stroke="#142017"/><path d="m6 5 4 8" stroke="#425947"/>',
+        "Minimal dot": '<circle cx="12" cy="12" r="3.5" fill="currentColor"/>',
+        "Soft circle":
+          '<circle cx="12" cy="12" r="8" stroke="currentColor" fill="currentColor" fill-opacity=".13"/>',
+        Crosshair: '<path d="M12 2v7m0 6v7M2 12h7m6 0h7" stroke="currentColor" stroke-width="1.5"/>',
+      };
+      let cursorKey = "",
+        cursorNode = $("#pointer"),
+        px = mx,
+        py = my,
+        pointerRAF = 0,
+        trailNodes = [],
+        lastTrail = 0,
+        seenPointer = false;
+      function setCursor(p) {
+        const custom = !p.system && p.cursor !== "System";
+        document.body.classList.toggle("custom-cursor", custom);
+        if (cursorKey !== p.cursor) {
+          cursorKey = p.cursor;
+          cursorNode.innerHTML =
+            '<svg viewBox="0 0 24 24" aria-hidden="true">' + (cursorShapes[p.cursor] || "") + "</svg>";
+        }
+        cursorNode.style.display = custom && seenPointer ? "block" : "none";
+        if (custom) movePointer();
+      }
+      function pointerHost() {
+        return $("#actionModal").open ? $("#actionModal") : $("#modal").open ? $("#modal") : document.body;
+      }
+      function movePointer() {
+        cancelAnimationFrame(pointerRAF);
+        pointerRAF = 0;
+        const p = visiblePrefs();
+        if (!cursorShapes[p.cursor] || p.system) return;
+        const host = pointerHost();
+        if (cursorNode.parentNode !== host) host.append(cursorNode);
+        const f = reduced() || p.calm ? 1 : Math.max(0.15, 1 - p.smooth / 100);
+        px += (mx - px) * f;
+        py += (my - py) * f;
+        const offset = p.cursor === "Moss pointer" ? p.cursorSize * 0.15 : p.cursorSize / 2;
+        cursorNode.style.transform =
+          "translate(" + Math.round(px - offset) + "px," + Math.round(py - offset) + "px)";
+        if (Math.abs(mx - px) + Math.abs(my - py) > 1) pointerRAF = requestAnimationFrame(movePointer);
+      }
+      function cue(x, y, ripple = false) {
+        const p = visiblePrefs();
+        if (p.calm || reduced() || (!ripple && (!p.trail || p.system)) || (ripple && !p.ripple)) return;
+        const el = document.createElement("i"),
+          s = ripple ? 12 : Math.max(2, p.cursorSize * 0.18);
+        el.className = "cue " + (ripple ? "ripple" : "");
+        el.style.cssText =
+          "left:" + (x - s / 2) + "px;top:" + (y - s / 2) + "px;width:" + s + "px;height:" + s + "px";
+        pointerHost().append(el);
+        if (!ripple) {
+          trailNodes = trailNodes.filter((n) => n.isConnected);
+          trailNodes.push(el);
+          while (trailNodes.length > p.trailLen) trailNodes.shift().remove();
+        }
+        setTimeout(() => el.remove(), 480);
+      }
+      document.addEventListener(
+        "pointermove",
+        (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+          seenPointer = true;
+
+          const p = visiblePrefs();
+          if (!p.system && p.cursor !== "System") {
+            cursorNode.style.display = "block";
+            if (!pointerRAF) pointerRAF = requestAnimationFrame(movePointer);
+          }
+          if (p.trail && performance.now() - lastTrail > 25) {
+            lastTrail = performance.now();
+            cue(mx, my);
+          }
+          if (!fxID && p.mouse && !document.hidden && page !== "Settings" && page !== "Moss AI" && page!=="Games")
+            restartFX();
+        },
+        { passive: true },
+      );
+      document.documentElement.addEventListener("pointerleave", () => {
+        seenPointer = false;
+        cursorNode.style.display = "none";
+      });
+      document.addEventListener("pointerdown", (e) => cue(e.clientX, e.clientY, true));
+      document.addEventListener("pointerover", (e) => {
+        const b = e.target.closest("button");
+        if (b && !b.contains(e.relatedTarget) && document.hasFocus()) playTone("hover");
+      });
+
+      const searchSettingsLater = debounce(() => {
+          if (page === "Settings") settingsContents();
+        }),
+        searchChatsLater = debounce(updateChats),
+        searchCmdLater = debounce(() => {
+          if (modalType === "palette") filterCommands();
+        }, 45);
+      document.addEventListener("input", (e) => {
+        const el = e.target,
+          k = el.dataset.key;
+        if (k) {
+          const f = schema[k];
+          setPref(
+            k,
+            f.type === "range" ? Number(el.value) : f.type === "toggle" ? el.checked : el.value,
+
+          );
+          return;
+        }
+        if (el.id === "draft") updateDraft();
+        if (el.id === "settingQuery") {
+          settingQuery = el.value;
+          searchSettingsLater();
+        }
+        if (el.id === "chatQuery") {
+          chatQuery = el.value;
+          searchChatsLater();
+        }
+        if (el.id === "cmdSearch") searchCmdLater();
+      });
+      document.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (!b.dataset.page) playTone("click");
+        if (b.dataset.page) return navigate(b.dataset.page);
+        if (b.dataset.act) return doAction(b.dataset.act, b);
+        if (b.dataset.cat) {
+          category = b.dataset.cat;
+          settingQuery = "";
+          $("#settingQuery").value = "";
+          settingsContents();
+          return;
+        }
+        if (b.dataset.theme) return setPref("theme", b.dataset.theme);
+        if (b.dataset.set) return setPref(b.dataset.set, b.dataset.val);
+        if (b.dataset.habitat) {
+          setPref("habitat", b.dataset.habitat);
+          closeModal();
+          return;
+        }
+        if (b.dataset.cmd !== undefined) return runCommand(Number(b.dataset.cmd));
+        if (b.dataset.prompt) {
+          $("#draft").value = b.dataset.prompt;
+          updateDraft();
+          $("#draft").focus();
+          return;
+        }
+
+      });
+      document.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (e.target.id === "websearch") {
+          const q = $("#webquery").value.trim();
+          if (q) {
+            const root = {
+              DuckDuckGo: "https://duckduckgo.com/?q=",
+              Google: "https://www.google.com/search?q=",
+              Bing: "https://www.bing.com/search?q=",
+              Brave: "https://search.brave.com/search?q=",
+            }[prefs.provider];
+            window.open(root + encodeURIComponent(q), "_blank", "noopener,noreferrer");
+          } else $("#webquery").focus();
+        }
+        if (e.target.id === "compose") {
+          updateDraft();
+          const persisted = save();
+          $("#composeNote").textContent = $("#draft").value.trim()
+            ? persisted
+              ? "Moss AI is coming soon. Your draft is saved on this device."
+              : "Moss AI is coming soon. Browser storage is unavailable, so keep a copy of your draft."
+            : "Write a draft to save it on this device.";
+          $("#draft").focus();
+        }
+        if (e.target.id === "actionForm") {
+          const input = $("#nameInput"),
+            v = input?.value.trim();
+          if (input && !v) {
+            $("#actionError").textContent = "Enter a name.";
+            input.focus();
+            return;
+          }
+          const cb = askCallback;
+          $("#actionModal").close();
+          askCallback = null;
+          cb?.(v);
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if ($("#actionModal").open) return;
+        const mod = e.ctrlKey || e.metaKey;
+        if (mod && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          if (modalType === "palette") closeModal();
+          else if (!$("#modal").open) palette();
+          return;
+        }
+        if (modalType === "palette") {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            selectCommand(commandIndex + (e.key === "ArrowDown" ? 1 : -1));
+          } else if (e.key === "Enter" && e.target.id === "cmdSearch") {
+            e.preventDefault();
+            if (palette.lastQuery !== e.target.value) filterCommands();
+            runCommand(commandIndex);
+          }
+          return;
+        }
+        if ($("#modal").open) return;
+        if (
+          e.target.closest("#dock") &&
+          ["ArrowLeft", "ArrowRight", "Home", "End", "Escape"].includes(e.key)
+        ) {
+          e.preventDefault();
+          if (e.key === "Escape") {
+            $("#main").focus();
+            hideDock();
+            return;
+          }
+          const b = $$(".dockbutton"),
+            at = b.indexOf(e.target);
+          b[
+            e.key === "Home"
+              ? 0
+              : e.key === "End"
+                ? b.length - 1
+                : (at + (e.key === "ArrowLeft" ? -1 : 1) + b.length) % b.length
+          ].focus();
+        }
+        if (page === "Moss AI" && mod && e.altKey && e.key.toLowerCase() === "n") {
+          e.preventDefault();
+          newChat();
+        }
+        if (e.target.id === "draft" && e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+          e.preventDefault();
+          $("#compose").requestSubmit();
+        }
+        if (
+          e.key === "/" &&
+          !e.target.matches("input,textarea,select") &&
+          $(".home") &&
+          !$("#websearch").hidden
+        ) {
+          e.preventDefault();
+          $("#webquery").focus();
+        }
+      });
+// The address bar uses native web navigation. Internal pages have shareable hash routes.
+const internalRoutes=new Map(pages.map(name=>[name.toLowerCase().replaceAll(" ","-"),name]));
+const pageSlug=p=>p.toLowerCase().replaceAll(" ","-");
+const initialRoute=internalRoutes.get(location.hash.slice(1).toLowerCase())||"Home";
+let routeIndex=Number.isInteger(history.state?.mossIndex)?history.state.mossIndex:0;
+let maxRoute=routeIndex;
+try{maxRoute=Math.max(routeIndex,Number(sessionStorage.getItem("moss.lastHistoryIndex"))||0)}catch{}
+history.replaceState({mossIndex:routeIndex},"",location.pathname+location.search+"#"+pageSlug(initialRoute));
+page=initialRoute;
+function recordRoute(p){if(p===page)return;routeIndex++;maxRoute=routeIndex;history.pushState({mossIndex:routeIndex},"","#"+pageSlug(p));try{sessionStorage.setItem("moss.lastHistoryIndex",String(maxRoute))}catch{}}
+function refreshBrowserBar(){
+ const back=$("#navBack"),forward=$("#navForward"),field=$("#locationField"),fs=$("#fullscreen");
+ if(back)back.disabled=routeIndex<=0;if(forward)forward.disabled=routeIndex>=maxRoute;
+ if(field&&document.activeElement!==field)field.value="moss://"+pageSlug(page);
+ if(fs){const text=document.fullscreenElement?"Exit fullscreen":"Enter fullscreen";fs.title=text;fs.setAttribute("aria-label",text);fs.setAttribute("aria-pressed",String(!!document.fullscreenElement));fs.innerHTML=icon(document.fullscreenElement?"collapseView":"expandView")}
+}
+function routeFromBrowser(){const p=internalRoutes.get(location.hash.slice(1))||"Home";routeIndex=Number.isInteger(history.state?.mossIndex)?history.state.mossIndex:0;if(page!==p)navigate(p,false);else refreshBrowserBar()}
+window.addEventListener("popstate",routeFromBrowser);window.addEventListener("hashchange",routeFromBrowser);
+document.addEventListener("fullscreenchange",refreshBrowserBar);
+async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{toast("Fullscreen is unavailable in this window. Try opening Moss in its own tab.")}refreshBrowserBar()}
+function visit(value){const q=value.trim();if(!q)return;const local=/^moss:\/\/([^/?#]+)\/?$/i.exec(q);if(local){const dest=internalRoutes.get(local[1].toLowerCase());if(dest)navigate(dest);else toast("That Moss page could not be found.");return}
+ if(/^[a-z][a-z0-9+.-]*:/i.test(q)&& !/^https?:\/\//i.test(q)){toast("Enter an HTTP or HTTPS web address.");return}
+ let url;const looksLikeUrl=/^https?:\/\//i.test(q)||/^(?:[\w-]+\.)+[a-z]{2,}(?::\d+)?(?:[/?#]\S*)?$/i.test(q);
+ if(looksLikeUrl){try{url=new URL(/^https?:\/\//i.test(q)?q:"https://"+q);if(url.username||url.password)throw Error()}catch{toast("Check the address and try again.");return}}
+ else{const engines={DuckDuckGo:"https://duckduckgo.com/?q=",Google:"https://www.google.com/search?q=",Bing:"https://www.bing.com/search?q=",Brave:"https://search.brave.com/search?q="};url=new URL(engines[prefs.provider]+encodeURIComponent(q))}
+ window.open(url.href,"_blank","noopener,noreferrer");
+}
+function browserView(){return '<section class="view home browser-view" aria-label="Browser"><div class="home-core"><div class="browser-symbol">'+icon("north")+'</div><div class="browser-heading"><h1>Browse the web</h1><p>Open an address or search with '+esc(prefs.provider)+' in a new tab.</p></div><form class="websearch" id="browseForm">'+icon("search")+'<input id="browseField" aria-label="Website address or search" placeholder="Enter a website or search" autocomplete="off" spellcheck="false" maxlength="3000"><button type="submit" class="ib" aria-label="Open in a new tab">'+icon("openTab")+'</button></form></div></section>'}
+document.addEventListener("submit",e=>{if(e.target.id==="browseForm"||e.target.id==="locationForm"){e.preventDefault();const input=e.target.querySelector("input");visit(input.value);input.blur();refreshBrowserBar()}});
+document.addEventListener("keydown",e=>{if(e.target.id==="locationField"&&e.key==="Escape"){e.target.blur();refreshBrowserBar()}});
+document.addEventListener("focusin",e=>{if(e.target.id==="locationField")e.target.select()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-browser]");if(!b)return;switch(b.dataset.browser){case "back":if(routeIndex>0)history.back();break;case "forward":if(routeIndex<maxRoute)history.forward();break;case "reload":save();location.reload();break;case "fullscreen":fullscreen();break}});
+
+
+      $("#splash").innerHTML = mark();
+      renderPage();
+      apply();
+      const splash = $("#splash");
+      function enterMoss() {
+        splash.remove();
+        if (!setupDone) onboarding();
+      }
+      if (reduced()) enterMoss();
+      else Promise.allSettled(splash.getAnimations().map((a) => a.finished)).then(enterMoss);
+      setInterval(() => {
+        if (!document.hidden) updateClock();
+      }, 10000);
+      if (storageIssue)
+        toast("Storage is unavailable or could not be read. Your session can continue locally.");
+    </script>
+  </body>
+</html>
